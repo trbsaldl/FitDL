@@ -67,3 +67,30 @@ Puntaje general (media de las apps, aquí una sola): **73 → 83,5 / 100**. No s
 - Comprobar que la dirección nueva responde y que el flujo de GitHub pasa con ESLint y Playwright.
 - `npm run build` no se pudo ejecutar completo (faltan dependencias sin red): se regeneró solo `sw.js`. Antes de publicar, ejecútalo en tu equipo.
 - Decisiones tuyas: fusionar scripts de `tools/marcas/`, `font-display: optional`, y si seguimos con la retirada de los `onclick`.
+
+---
+
+# Auditoría del 17 de noviembre de 2026 (3.32.0 → 3.32.1)
+
+Medido de verdad, no supuesto: Lighthouse sobre la web publicada (móvil y escritorio), gitleaks, npm audit, semgrep, 104 pruebas, ESLint, i18n y un recorrido por las 6 pestañas, el Coach (chat, menú, compra) y el menú de perfil a 375 px con un perfil con datos, midiendo nombres accesibles, etiquetas, tamaño de botones, contraste y desbordes. **No verificado:** osv-scanner (Windows lo bloquea en este PC) y lector de pantalla real.
+
+| Apartado | Nota | Problemas | Qué cambiar | Prioridad | Potencial |
+|---|---|---|---|---|---|
+| Diseño visual | 8,5 | Paleta cálida coherente, buena jerarquía; desplegable de actividad corta el texto en móvil | Etiquetas de actividad más cortas | Baja | 9 |
+| UX | 8 | Flujos diarios arreglados en 3.32; el menú siempre es «para hoy» aunque se cree de noche; «tinto» = vino o café según país | Menú «para mañana» por la noche | Media | 8,5 |
+| UI | 8,5 | Botones coherentes; 2 botones < 24 px (arreglados) | — | Hecho | 9 |
+| Navegación | 9 | 6 pestañas claras abajo en móvil, arriba en escritorio | — | — | 9 |
+| Organización | 8 | «Mi plan» y la portada son largos | Plegar secciones avanzadas de Mi plan | Baja | 8,5 |
+| Funcionalidades | 9 | Muy completa y gratis en lo básico; sin cardio ni agua | Agua y cardio (ya propuestos) | Media | 9,5 |
+| Calidad del código | 7 | 76 líneas de más de 400 caracteres, 10 funciones de más de 60 líneas, `loadApp` copiado en 13 pruebas | Partir funciones grandes, ayudante común de pruebas | Media | 8 |
+| Arquitectura | 6,5 | Scripts globales sin módulos; funciona, pero todo se ve con todo | Pasar poco a poco a módulos ES | Baja | 7,5 |
+| Seguridad | 8 | CSP estricta sin código en línea; textos escapados; 0 secretos; 0 dependencias vulnerables (npm audit). PRO se comprueba solo en el móvil (riesgo conocido) | PRO en servidor si llega a vender | Media | 8,5 |
+| Protección de datos | 9 | Todo en el dispositivo, sin cuentas ni servidores; si se borra el navegador se pierde lo no copiado | Recordar la copia de seguridad | Baja | 9 |
+| Rendimiento | 8,5 | Móvil 90 (LCP 3,3 s por la letra de la portada), escritorio 100; fuga de memoria de acciones (arreglada) | `font-display: optional` (decisión tuya) | Media | 9,5 |
+| Móvil | 9 | Sin desbordes a 375 px; botones de toque corregidos | — | Hecho | 9 |
+| Accesibilidad | 9 | Lighthouse 100; 0 controles sin nombre; 0 problemas de contraste en la medición; lector de pantalla no probado | Prueba con TalkBack/VoiceOver | Baja | 9,5 |
+| Escalabilidad | 7 | Sin servidor: escala en usuarios, pero los datos viven en `localStorage` (~5 MB) y la base de marcas pesa 513 KB | Avisar al acercarse al límite; cargar marcas por partes si crece | Media | 8 |
+| Mantenibilidad | 7,5 | Buenas pruebas (104) y documentación; archivos grandes (`coach.js` 1.236 líneas) | Dividir `coach.js` por temas | Media | 8,5 |
+| **Calidad general** | **8,2** | | | | **8,8** |
+
+**Seguridad, separado como pide OWASP.** Confirmado: nada. Riesgos potenciales: códigos PRO validados solo en el dispositivo (alguien con conocimientos puede activarlos); datos sin cifrar en el navegador del propio usuario. No aplica (no hay servidor, base de datos, cuentas ni contraseñas): inyección SQL, CSRF, sesiones. Avisos de semgrep (28): todos en herramientas de desarrollo (`tools/`) o falsos positivos (`canonical` sin SRI, servidor local).

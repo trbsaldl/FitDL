@@ -35,3 +35,21 @@ test('Diario: una comida guardada con franja inválida se repara a «Otros» al 
     const m = vm.runInContext(`mergeState({ diary: { '2026-11-06': [{ name: 'Macarrones', slot: { isTrusted: true } }, { name: 'Pollo', slot: 'L' }] } })`, ctx);
     assert.deepEqual([...m.diary['2026-11-06'].map(x => x.slot)], ['X', 'L']);
 });
+
+test('Botones: las acciones de botones que ya no están en pantalla se borran solas (sin fuga de memoria)', () => {
+    const noop = () => { };
+    let enPantalla = [];
+    const ctx = { console, Intl, Date, Math, JSON, Map, Set, setTimeout: noop, window: { addEventListener: noop }, navigator: {}, location: { protocol: 'file:', hostname: '', search: '' },
+        matchMedia: () => ({ matches: false }), localStorage: { getItem: () => null, setItem: noop, removeItem: noop },
+        document: { getElementById: () => null, querySelector: () => null, querySelectorAll: () => enPantalla.map(id => ({ dataset: { h: id } })), addEventListener: noop, body: { style: {} } } };
+    vm.createContext(ctx);
+    for (const f of ['data/lang-en', 'i18n', 'core']) vm.runInContext(js(f + '.js'), ctx);
+    const run = c => vm.runInContext(c, ctx);
+    const ids = JSON.parse(run('JSON.stringify(Array.from({ length: 2000 }, () => ND.on(() => 1).slice(8, -1)))'));
+    enPantalla = [ids[10], ids[500]];
+    run('ND.sweep()');
+    const quedan = JSON.parse(run('JSON.stringify([...ND._h.keys()])'));
+    assert.ok(quedan.includes(ids[10]) && quedan.includes(ids[500]), 'los botones en pantalla siguen funcionando');
+    assert.ok(quedan.includes(ids[1999]), 'los recién creados se respetan');
+    assert.ok(quedan.length <= 2 + 301, 'se han borrado los viejos (quedan los 2 en pantalla y los 301 más recientes): quedan ' + quedan.length);
+});

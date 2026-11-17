@@ -7,42 +7,35 @@
 const ND = window.ND = {};
 ND._h = new Map();
 ND._n = 0;
+// Cada repintado registra handlers nuevos: los de botones que ya no están en pantalla se borran de vez en cuando
+// (si no, con la app abierta todo el día la lista crece sin parar). Los 300 más recientes se respetan: su HTML puede estar aún construyéndose.
+ND._sweepAt = 1000;
+ND.sweep = function () {
+    if (typeof document === 'undefined' || !document.querySelectorAll) return;
+    const alive = new Set();
+    document.querySelectorAll('[data-h],[data-ih],[data-ch],[data-sh],[data-kd],[data-bh]').forEach(e => { for (const k of ['h', 'ih', 'ch', 'sh', 'kd', 'bh']) if (e.dataset[k]) alive.add(e.dataset[k]); });
+    for (const id of ND._h.keys()) if (!alive.has(id) && +id.slice(1) < ND._n - 300) ND._h.delete(id);
+    ND._sweepAt = ND._h.size + 1000;
+};
+ND._reg = function (fn) {
+    const id = 'h' + (++ND._n);
+    ND._h.set(id, fn);
+    if (ND._h.size > ND._sweepAt && !ND._sweepPending && typeof setTimeout === 'function') {
+        ND._sweepPending = true;
+        setTimeout(() => { ND._sweepPending = false; ND.sweep(); }, 0);
+    }
+    return id;
+};
 /** Registra fn como handler de clic; devuelve el atributo data-h="…" para insertar en HTML dinámico. */
 ND.on = function (fn) {
-    const id = 'h' + (++ND._n);
-    ND._h.set(id, fn);
-    return 'data-h="' + id + '"';
+    return 'data-h="' + ND._reg(fn) + '"';
 };
-/** Registra fn como handler de oninput; devuelve data-ih="…". */
-ND.oninput = function (fn) {
-    const id = 'h' + (++ND._n);
-    ND._h.set(id, fn);
-    return 'data-ih="' + id + '"';
-};
-/** Registra fn como handler de onchange; devuelve data-ch="…". */
-ND.onchange = function (fn) {
-    const id = 'h' + (++ND._n);
-    ND._h.set(id, fn);
-    return 'data-ch="' + id + '"';
-};
-/** Registra fn como handler de onsubmit; devuelve data-sh="…". */
-ND.onsubmit = function (fn) {
-    const id = 'h' + (++ND._n);
-    ND._h.set(id, fn);
-    return 'data-sh="' + id + '"';
-};
-/** Registra fn como handler de onkeydown; devuelve data-kd="…". */
-ND.onkeydown = function (fn) {
-    const id = 'h' + (++ND._n);
-    ND._h.set(id, fn);
-    return 'data-kd="' + id + '"';
-};
-/** Registra fn como handler de onblur/focusout; devuelve data-bh="…". */
-ND.onblur = function (fn) {
-    const id = 'h' + (++ND._n);
-    ND._h.set(id, fn);
-    return 'data-bh="' + id + '"';
-};
+/** Igual que ND.on para oninput (data-ih), onchange (data-ch), onsubmit (data-sh), onkeydown (data-kd) y onblur/focusout (data-bh). */
+ND.oninput = fn => 'data-ih="' + ND._reg(fn) + '"';
+ND.onchange = fn => 'data-ch="' + ND._reg(fn) + '"';
+ND.onsubmit = fn => 'data-sh="' + ND._reg(fn) + '"';
+ND.onkeydown = fn => 'data-kd="' + ND._reg(fn) + '"';
+ND.onblur = fn => 'data-bh="' + ND._reg(fn) + '"';
 
 // =====================================================================
 //  CONFIGURACIÓN
@@ -50,7 +43,7 @@ ND.onblur = function (fn) {
 const KCAL_PER_KG = 7700;
 const STORAGE_KEY = 'nutridl_v2';
 const PROFILES_KEY = 'nutridl_profiles';
-const APP_VERSION = '3.32.0';
+const APP_VERSION = '3.32.1';
 const ERR_KEY = 'nutridl_errors', USAGE_KEY = 'nutridl_usage';
 // Estado de la persona activa (se guarda en su perfil)
 const DEFAULT_STATE = {

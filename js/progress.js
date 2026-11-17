@@ -78,7 +78,7 @@ function renderTracker() {
 
     $('trk-actions').innerHTML =
         `<span class="px-3 py-2.5 text-neutral-400"><i class="fa-solid fa-link text-mint-500"></i> ${tr('Tu último registro ({k} kg) es tu peso actual en la calculadora.', { k: fmt(last.w, 1) })}</span>`;
-    $('trk-list').innerHTML = L.slice().reverse().map(e => `<div class="p-2 rounded-xl bg-neutral-800/60 border border-neutral-800 flex items-center justify-between gap-1"><span>${new Date(e.d + 'T12:00:00').toLocaleDateString(locale(), { day: '2-digit', month: 'short' })}: <b>${fmt(e.w, 1)}</b></span><button ${ND.on(() => delWeight(e.d))} class="text-neutral-500 hover:text-roseAccent-600" aria-label="${tr('Borrar registro')}"><i class="fa-solid fa-xmark"></i></button></div>`).join('');
+    $('trk-list').innerHTML = L.slice().reverse().map(e => `<div class="p-2 rounded-xl bg-neutral-800/60 border border-neutral-800 flex items-center justify-between gap-1"><span>${new Date(e.d + 'T12:00:00').toLocaleDateString(locale(), { day: '2-digit', month: 'short' })}: <b>${fmt(e.w, 1)}</b></span><button ${ND.on(() => delWeight(e.d))} class="w-8 h-8 -my-1.5 shrink-0 inline-flex items-center justify-center rounded-lg text-neutral-500 hover:text-roseAccent-600 hover:bg-neutral-700" aria-label="${tr('Borrar registro')}"><i class="fa-solid fa-xmark"></i></button></div>`).join('');
 }
 // El último registro de peso es el peso actual del perfil: todo se recalcula
 function syncWeightFromLog() {

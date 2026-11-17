@@ -1,5 +1,13 @@
 # Cambios de FitDL
 
+## 3.32.1 · 17 de noviembre de 2026
+
+**Auditoría completa (ver `PUNTAJE.md`) y sus arreglos seguros**
+
+- Memoria: cada repintado guardaba las acciones de sus botones y nunca se borraban (unas 56 por vuelta a las pestañas; con la app abierta todo el día crecía sin parar). Ahora se limpian solas las de botones que ya no están en pantalla. Medido: tras 360 repintados, 349 en vez de ~3.700.
+- Botones fáciles de pulsar: la «×» de borrar un peso (9×16 → 32×32 px) y «Restablecer» en Mi plan (16 → 32 px de alto), sin cambiar su aspecto.
+- Código: los 6 tipos de acción usan una sola función (eran 6 copias). Nueva prueba en `tests/clics.test.js`. 101 pruebas pasan.
+
 ## 3.32.0 · 10 de noviembre de 2026
 
 **Coach, Nevera, Foto, Menú y Compra: pensados para el uso de cada día**
