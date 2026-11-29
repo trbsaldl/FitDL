@@ -22,3 +22,11 @@ test('Marcas: ninguna ración absurda (menos de 5 g o más de 500 g/ml)', () => 
     const malas = foods().filter(f => f.serv[0] < 5 || f.serv[0] > 500).map(f => `${f.name} (${f.brand}): ${f.serv[0]}`);
     assert.deepEqual(malas, []);
 });
+
+test('Marcas: la bollería que se come por piezas tiene una ración de pieza con sentido (ni 6 g, ni 350 g, ni «cucharada»)', () => {
+    const n = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const malas = foods().filter(f => /napolitana|croissant|cruasan|palmera|caracola|ensaimada|berlina|donut|magdalena|muffin|bollo|brioche|trenza|cuerno|rosquilla/.test(n(f.name))
+        && !/pan de molde|rebanad|burger|hamburguesa|biscote|tostad|galleta/.test(n(f.name)) && !/cu[eé]tara/i.test(f.brand)
+        && (/cucharad|puñad/.test(f.serv[1]) || f.serv[0] < 15 || f.serv[0] > 150)).map(f => `${f.name} (${f.brand}): ${f.serv.join(' ')}`);
+    assert.deepEqual(malas, []);
+});

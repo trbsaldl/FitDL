@@ -15,6 +15,9 @@ function mergeState(s) {
     m.ach = (s.ach && typeof s.ach === 'object') ? s.ach : {}; m.cel = (s.cel && typeof s.cel === 'object') ? s.cel : {};
     m.moments = (s.moments && typeof s.moments === 'object') ? s.moments : {};
     m.chat = arr(s.chat).slice(-40); m.measures = arr(s.measures); m.meals = arr(s.meals);
+    // Agua por día (ml): solo fechas válidas y números razonables
+    m.water = {};
+    if (s.water && typeof s.water === 'object' && !Array.isArray(s.water)) for (const [d, v] of Object.entries(s.water)) if (/^\d{4}-\d{2}-\d{2}$/.test(d) && +v > 0 && +v <= 10000) m.water[d] = Math.round(+v);
     // 3.28-3.29 podían guardar el evento del clic como franja: esas comidas pasan a «Otros» para que se vean
     Object.values(m.diary).forEach(day => Array.isArray(day) && day.forEach(it => { if (it && typeof it.slot !== 'string') it.slot = 'X'; }));
     m.gym.eq = 'gym'; // la rutina es solo de gimnasio
@@ -105,7 +108,7 @@ function renderProfileChip() {
             <div class="my-2 border-t border-neutral-800"></div>
             <button ${ND.on(() => { closeProfileMenu(); openWizard('edit'); })} class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-neutral-800 text-left"><i class="fa-solid fa-pen w-7 text-center text-neutral-400"></i>${tr('Editar mis datos')}</button>
             <button ${ND.on(newProfile)} class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-neutral-800 text-left"><i class="fa-solid fa-user-plus w-7 text-center text-neutral-400"></i>${tr('Añadir otra persona')}</button>
-            <button ${ND.on(exportProfiles)} class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-neutral-800 text-left"><i class="fa-solid fa-download w-7 text-center text-neutral-400"></i>${tr('Guardar copia de seguridad')}</button>
+            <button ${ND.on(exportProfiles)} class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-neutral-800 text-left"><i class="fa-solid fa-download w-7 text-center text-neutral-400"></i><span class="flex-1 min-w-0">${tr('Guardar copia de seguridad')}<span class="block text-[11px] ${(() => { const b = backupAgeDays(); return b === null || b >= 14 ? 'text-amber-300' : 'text-neutral-500'; })()}">${(() => { const b = backupAgeDays(); return b === null ? tr('Aún no has guardado ninguna') : b === 0 ? tr('Última: hoy') : tr(b === 1 ? 'Última: hace {k} día' : 'Última: hace {k} días', { k: b }); })()}</span></span></button>
             <button ${ND.on(importProfiles)} class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-neutral-800 text-left"><i class="fa-solid fa-upload w-7 text-center text-neutral-400"></i>${tr('Cargar una copia')}</button>
             <button ${ND.on(openAutoBackups)} class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-neutral-800 text-left"><i class="fa-solid fa-clock-rotate-left w-7 text-center text-neutral-400"></i>${tr('Copias automáticas')}</button>
             <button ${ND.on(() => deleteProfile(profiles.current))} class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-neutral-800 text-left text-roseAccent-600"><i class="fa-solid fa-trash w-7 text-center"></i>${tr('Borrar mi perfil')}</button>
@@ -185,8 +188,15 @@ async function restoreAutoBackup(i) {
     persistProfiles(); closeSheet(); refreshAll(); showTab('home');
     toast('Copia restaurada');
 }
+// Cuándo se guardó la última copia en archivo en este dispositivo (null = nunca): para el aviso de «Hoy» y el menú
+const LAST_EXPORT_KEY = 'nutridl_lastexport';
+function backupAgeDays() {
+    let d = null; try { d = localStorage.getItem(LAST_EXPORT_KEY); } catch (e) { }
+    return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? Math.max(0, Math.round((new Date(todayISO() + 'T12:00:00') - new Date(d + 'T12:00:00')) / 864e5)) : null;
+}
 function exportProfiles() {
     closeProfileMenu(); save();
+    try { localStorage.setItem(LAST_EXPORT_KEY, todayISO()); } catch (e) { }
     const data = { app: 'fitdl', v: 1, exported: new Date().toISOString(), profiles };
     const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
     const a = document.createElement('a');

@@ -40,6 +40,29 @@ function nowAction() {
     if (t.kcal > 0) return { ic: '🔥', title: tr('Día prácticamente completado'), sub: tr('Buen trabajo. Mañana, a por otro.'), btn: [tr('Ver mi progreso'), () => showTab('progress')] };
     return { ic: '☀️', title: tr('Empieza tu día'), sub: tr('Apunta tu primera comida.'), btn: [tr('Apuntar'), openFoodSheet] };
 }
+// =====================================================================
+//  AGUA (gratis): vasos de 250 ml al día, con el objetivo orientativo que ya calcula «Mi plan»
+// =====================================================================
+const WATER_GLASS = 250;
+const waterOn = (d = todayISO()) => (state.water && +state.water[d]) || 0;
+function addWater(ml) {
+    if (!state.water || typeof state.water !== 'object') state.water = {};
+    const d = todayISO(), v = Math.max(0, Math.min(10000, waterOn(d) + ml));
+    if (v) state.water[d] = v; else delete state.water[d];
+    save(); renderDashboard();
+}
+function waterCard(c) {
+    const goal = Math.round((c.water || 2) * 1000), now = waterOn(), pct = Math.min(100, now / goal * 100);
+    return `<div class="nd-card p-4 sm:p-5 flex items-center gap-3">
+        <span class="nd-ic shrink-0">${icon('💧')}</span>
+        <div class="min-w-0 flex-1">
+            <div class="flex items-baseline justify-between gap-2"><span class="text-[11px] font-bold uppercase tracking-wider text-neutral-400">${tr('Agua')}</span><span class="text-sm font-extrabold text-neutral-100 tabular-nums">${fmt(now / 1000, 2)} / ${fmt(goal / 1000, 1)} L</span></div>
+            <div class="h-1.5 mt-2 rounded-full bg-neutral-800 overflow-hidden" role="progressbar" aria-label="${tr('Agua de hoy')}" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${now}"><div class="h-full rounded-full" style="width:${pct}%;background:${now >= goal ? '#6fcf97' : '#5eb3e0'}"></div></div>
+        </div>
+        <button type="button" ${ND.on(() => addWater(-WATER_GLASS))} class="w-10 h-10 shrink-0 rounded-xl border border-neutral-700 text-neutral-300 hover:bg-neutral-800 ${now ? '' : 'opacity-40'}" ${now ? '' : 'disabled'} aria-label="${tr('Quitar un vaso de agua')}"><i class="fa-solid fa-minus"></i></button>
+        <button type="button" ${ND.on(() => addWater(WATER_GLASS))} class="h-10 px-3 shrink-0 rounded-xl bg-mint-600 hover:bg-mint-700 text-white text-sm font-extrabold" aria-label="${tr('Añadir un vaso de agua (250 ml)')}"><i class="fa-solid fa-plus"></i> ${tr('Vaso')}</button>
+    </div>`;
+}
 function renderDashboard() {
     renderLocks();
     const box = $('dashboard'); if (!box) return;
@@ -108,6 +131,7 @@ function renderDashboard() {
                 </div>
             </div>
         </div>
+        ${waterCard(c)}
         ${ins ? `<button ${ND.on(() => showTab('progress'))} class="nd-insight w-full text-left"><span class="nd-ic">${icon(ins.ic)}</span><span class="min-w-0 flex-1 text-sm text-neutral-200">${esc(ins.t)}</span>${tagPill(ins.k === 'consejo' ? 'rec' : 'dato')}</button>` : ''}
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             ${tile(() => { showTab('progress'); setTimeout(() => { const w = $('trk-w'); if (w) w.focus(); }, 300); }, tr('Peso'), `${fmt(state.weight, 1)} kg`, T && T.week != null && Math.abs(T.week) >= .05 ? `${T.week > 0 ? '+' : ''}${fmt(T.week, 1)} kg esta semana` : lastW ? `${tr('Último')}: ${new Date(lastW.d + 'T12:00:00').toLocaleDateString(locale(), { day: 'numeric', month: 'short' })}` : tr('Toca para apuntarlo'))}

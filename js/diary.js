@@ -356,7 +356,13 @@ function copyMealFromYesterday(slot) {
 // ---------- Hoja de búsqueda y registro ----------
 const fs = { slot: 'B', tab: 'recent', q: '', mode: 'list', food: null, editId: null };
 // Sinónimos y escrituras frecuentes, para que la búsqueda encuentre lo que la gente escribe
-const SYN = { espagueti: 'spaghetti', espaguetis: 'spaghetti', spagetti: 'spaghetti', macarron: 'macarrones', yogurt: 'yogur', yoghurt: 'yogur', cacahuate: 'cacahuete', mani: 'cacahuete', whey: 'whey', proteina: 'prote', proteinas: 'prote', hacendao: 'hacendado', mercadona: 'hacendado', cocacola: 'coca', 'coca-cola': 'coca', jamon: 'jamon', atun: 'atun' };
+const SYN = { espagueti: 'spaghetti', espaguetis: 'spaghetti', spagetti: 'spaghetti', macarron: 'macarrones', yogurt: 'yogur', yoghurt: 'yogur', cacahuate: 'cacahuete', mani: 'cacahuete', whey: 'whey', proteina: 'prote', proteinas: 'prote', hacendao: 'hacendado', mercadona: 'hacendado', cocacola: 'coca', 'coca-cola': 'coca', jamon: 'jamon', atun: 'atun',
+    // Bollería: faltas frecuentes y nombres de otros países
+    croisant: 'croissant', croisants: 'croissant', croasan: 'croissant', croasant: 'croissant', cruason: 'croissant', croason: 'croissant', crosan: 'croissant', cruasanes: 'cruasan',
+    medialuna: 'croissant', medialunas: 'croissant', cuernito: 'croissant', cuernitos: 'croissant', pain: 'napolitana', chocolat: 'chocolate',
+    berlin: 'berlina', cinnamon: 'canela', roll: 'rollo', rolls: 'rollo', donnut: 'donut', donnuts: 'donut', dount: 'donut', madalena: 'magdalena', madalenas: 'magdalena', napolitanna: 'napolitana' };
+// Palabras de enlace: «napolitana de crema» encuentra «Napolitanas crema cacao» aunque el nombre no lleve «de»
+const SEARCH_STOP = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'y', 'e', 'con', 'al', 'a', 'en', 'un', 'una', 'unos', 'unas', 'au', 'of', 'the']);
 // Palabras de Colombia y Latinoamérica para nombres escritos como en España («papa» encuentra «Patata cocida»)
 const REGION_WORDS = [
     [/\bpatata/, 'papa papas'], [/\bzumo/, 'jugo'], [/\balubia/, 'frijol frijoles'], [/\bjudias? verdes?/, 'habichuela habichuelas'],
@@ -365,12 +371,17 @@ const REGION_WORDS = [
     [/\bpimiento/, 'pimenton'], [/^carne picada vacuno/, 'molida'], [/\bgambas?\b|\blangostino/, 'camaron camarones'], [/\bpan de molde/, 'pan tajado'], [/^huevos revueltos/, 'pericos'],
     [/^platano(?!.*(macho|verde|maduro|patacon|frit|chips|cocido|asado))/, 'banano banana'],
 ];
+// Otros nombres de lo mismo, también en productos de marca («bola de Berlín» = berlina; «chocolate» encuentra «cacao»)
+const ALSO_WORDS = [[/\bberlinas?\b/, 'bola berlin'], [/\b(de|al|con) cacao\b|\bcacao\b.*\b(napolitana|palmera|croissant|berlina|bollo|caracola|trenza)|\b(napolitana|palmera|croissant|berlina|bollo|caracola|trenza)\w*\b.*\bcacao\b/, 'chocolate']];
 const foodText = f => {
-    const t = norm(`${f.name} ${f.brand || ''} ${f.alias || ''}`);
+    let t = norm(`${f.name} ${f.brand || ''} ${f.alias || ''}`);
+    t = ALSO_WORDS.reduce((s, [re, w]) => re.test(s) ? s + ' ' + w : s, t);
     return f.brand ? t : REGION_WORDS.reduce((s, [re, w]) => re.test(t) ? s + ' ' + w : s, t);
 };
 function searchFoods(q) {
-    const toks = norm(q).split(/\s+/).filter(Boolean).map(t => SYN[t] || t);
+    const all = norm(q).split(/\s+/).filter(Boolean);
+    const content = all.filter(t => !SEARCH_STOP.has(t));
+    const toks = (content.length ? content : all).map(t => SYN[t] || t);
     if (!toks.length) return [];
     const freq = foodFreq();
     return FOODS.map(f => {
@@ -379,9 +390,11 @@ function searchFoods(q) {
         for (const t of toks) {
             // «cocidas» encuentra «cocido», «patatas» encuentra «patata»: se prueba también sin la terminación de género/número
             const stem = t.length >= 5 ? t.replace(/(as|os|es|a|o|s)$/, '') : null;
-            if (words.some(w => w.startsWith(t))) score += 3;
+            if (words.includes(t)) score += 4; // la palabra exacta («pan») antes que las que solo empiezan igual («Panela»)
+            else if (words.some(w => w.startsWith(t))) score += 3;
             else if (stem && words.some(w => w.startsWith(stem))) score += 2;
-            else if (txt.includes(t)) score += 1;
+            // Dentro de otra palabra solo si es larga: si no, «cola» saldría en «choCOLAte» y «cava» en otros nombres
+            else if (t.length >= 6 && txt.includes(t)) score += 1;
             else return null;
         }
         if (norm(f.name).startsWith(toks[0])) score += 2;

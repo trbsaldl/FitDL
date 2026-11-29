@@ -992,52 +992,58 @@ function renderMenuView() {
     const mn = state.menu;
     menuNewDay();
     if (!mn || !mn.meals || !mn.meals.length) {
-        box.innerHTML = `<div class="nd-card p-6 sm:p-8 text-center space-y-4"><div class="nd-ic-xl mx-auto">${icon('🍽️')}</div><h3 class="text-xl font-extrabold text-neutral-50">${tr('Tu día completo, con gramos exactos')}</h3><p class="text-sm text-neutral-400 max-w-sm mx-auto">${tr('{n} comidas que suman tus {k} kcal y tus {p} g de proteína, según tus preferencias.', { n: myPrefs().meals, k: fmt(calc.target), p: calc.prot })}</p><button ${ND.on(genMenu)} class="nd-btn-primary mx-auto"><i class="fa-solid fa-wand-magic-sparkles"></i> ${tr('Generar mi menú')}</button></div>`;
+        box.innerHTML = `<div class="nd-card p-6 sm:p-8 text-center space-y-4"><div class="nd-ic-xl mx-auto">${icon('🍽️')}</div><h3 class="text-xl font-extrabold text-neutral-50">${tr('Tu día completo, con gramos exactos')}</h3><p class="text-sm text-neutral-400 max-w-sm mx-auto">${tr('{n} comidas que suman tus {k} kcal y tus {p} g de proteína, según tus preferencias.', { n: myPrefs().meals, k: fmt(calc.target), p: calc.prot })}</p><div class="flex flex-wrap justify-center gap-2"><button ${ND.on(() => genMenu())} class="nd-btn-primary"><i class="fa-solid fa-wand-magic-sparkles"></i> ${tr('Generar mi menú')}</button>${menuEsDeNoche() ? `<button ${ND.on(() => genMenu(true))} class="nd-btn-ghost"><i class="fa-solid fa-moon"></i> ${tr('Para mañana')}</button>` : ''}</div></div>`;
         return;
     }
     const T = menuTotals(mn);
     const bar = (l, v, t, col) => `<div class="space-y-1"><div class="flex justify-between text-[11px] font-bold"><span class="text-neutral-400">${l}</span><span class="text-neutral-200">${fmt(v)}/${fmt(t)}</span></div><div class="h-1.5 rounded-full bg-neutral-800 overflow-hidden"><div class="h-full rounded-full" style="width:${Math.min(100, v / t * 100)}%;background:${t > 0 && v >= t * .95 ? '#6fcf97' : col}"></div></div></div>`;
     box.innerHTML = `<div class="nd-card p-5 space-y-4">
-            <div class="flex items-end justify-between gap-3"><div><div class="text-[11px] font-bold uppercase tracking-wider text-neutral-400">${tr('Total del menú')}</div><div class="text-3xl font-extrabold text-neutral-50">${fmt(T.kcal)} <span class="text-sm text-neutral-400">/ ${fmt(calc.target)} kcal</span></div></div>${tagPill('rec')}</div>
+            <div class="flex items-end justify-between gap-3"><div><div class="text-[11px] font-bold uppercase tracking-wider ${menuDay(mn) !== todayISO() ? 'text-mint-300' : 'text-neutral-400'}">${menuDay(mn) !== todayISO() ? tr('Menú de mañana') : tr('Total del menú')}</div><div class="text-3xl font-extrabold text-neutral-50">${fmt(T.kcal)} <span class="text-sm text-neutral-400">/ ${fmt(calc.target)} kcal</span></div></div>${tagPill('rec')}</div>
             <div class="grid grid-cols-3 gap-3">${bar(tr('Proteína'), T.p, calc.prot, '#c49a6c')}${bar(tr('Hidratos'), T.c, calc.carbs, '#e6d3b3')}${bar(tr('Grasas'), T.f, calc.fat, '#f59e0b')}</div>
             <div class="grid ${proMenu ? 'grid-cols-3' : 'grid-cols-2'} gap-2">
-                ${proMenu ? `<button ${ND.on(genMenu)} class="nd-mbtn"><i class="fa-solid fa-rotate"></i> ${tr('Regenerar')}</button>` : ''}
+                ${proMenu ? `<button ${ND.on(() => genMenu(menuDay(mn) !== todayISO()))} class="nd-mbtn"><i class="fa-solid fa-rotate"></i> ${tr('Regenerar')}</button>` : ''}
                 <button ${ND.on(menuAddAll)} class="nd-mbtn nd-mbtn-main"><i class="fa-solid fa-plus"></i> ${tr('Añadir todo')}</button>
                 <button ${ND.on(() => coachView('shop'))} class="nd-mbtn"><i class="fa-solid fa-basket-shopping"></i> ${tr('Compra')}</button>
             </div>
+            ${proMenu && menuEsDeNoche() && menuDay(mn) === todayISO() ? `<button type="button" ${ND.on(() => genMenu(true))} class="w-full py-2.5 rounded-xl border border-dashed border-neutral-700 text-sm font-bold text-neutral-300 hover:border-mint-500/50"><i class="fa-solid fa-moon text-mint-400"></i> ${tr('Preparar el menú de mañana')}</button>` : ''}
         </div>
         ${!proMenu ? `<div class="nd-card p-4 flex items-center gap-3"><span class="nd-ic shrink-0">${icon('👑')}</span><div class="min-w-0"><p class="text-sm text-neutral-200">${tr('Tu último menú se queda aquí para consultarlo y apuntarlo. Para crear uno nuevo necesitas PRO.')}</p><button type="button" ${ND.on(() => openPaywall('menu'))} class="mt-1 text-sm font-extrabold text-mint-300 underline">${tr('Ver FitDL PRO')}</button></div></div>` : ''}
         ${mn.meals.map((ml, i) => mealCard(ml, { key: 'mn' + i + ml.id, slotLabel: tr(SLOT_NAME[ml.slot]), swap: proMenu ? ND.on(() => menuSwap(i)) : '', add: ND.on(() => menuAdd(i)), added: (mn.added || []).includes(i) })).join('')}
         <p class="text-[11px] text-neutral-500">${tr('Generado el {d}. Cantidades en crudo salvo que se indique. Calculado con la base de alimentos; las etiquetas pueden variar.', { d: new Date(mn.at || Date.now()).toLocaleDateString(locale(), { day: 'numeric', month: 'long' }) })}</p>`;
 }
 const emptyPlan = what => `<div class="nd-card p-6 text-center space-y-3"><p class="text-sm text-neutral-300">${tr('Completa tu plan para {x}.', { x: tr(what) })}</p><button ${ND.on(() => { profiles.current ? showTab('calc') : newProfile(); })} class="nd-btn-primary mx-auto">${tr('Completar mi plan')}</button></div>`;
-function genMenu() {
+// El menú es para hoy o, si se pide por la noche, para mañana (se apunta en el diario de ese día)
+const menuEsDeNoche = () => new Date().getHours() >= 19;
+const menuDay = (mn = state.menu) => mn && mn.for && mn.for > todayISO() ? mn.for : todayISO();
+function genMenu(paraManana) {
     if (needPro('menu')) return;
     const mn = makeDayMenu(Date.now() % 1000000);
     if (!mn || !mn.meals.length) { toast('Con tus preferencias no encuentro platos: revisa Preferencias'); return; }
-    state.menu = { ...mn, at: Date.now(), added: [], addedDay: todayISO() }; save(); renderMenuView(); track('menu_generated'); checkAchievements();
+    const forDay = paraManana === true ? shiftISO(todayISO(), 1) : todayISO();
+    state.menu = { ...mn, at: Date.now(), for: forDay, added: [], addedDay: forDay }; save(); renderMenuView(); track('menu_generated'); checkAchievements();
 }
 // Lo «Añadido» es de un día: el menú de ayer se puede volver a apuntar hoy
 function menuNewDay() {
     const mn = state.menu; if (!mn || !mn.meals) return;
-    const day = mn.addedDay || new Date(mn.at || 0).toLocaleDateString('sv');
-    if (day !== todayISO()) { mn.added = []; mn.addedDay = todayISO(); save(); }
+    const day = mn.addedDay || new Date(mn.at || 0).toLocaleDateString('sv'), target = menuDay(mn);
+    if (day !== target) { mn.added = []; mn.addedDay = target; save(); }
 }
 function menuSwap(i) { if (swapMenuMeal(state.menu, i, Date.now() % 1000000)) { state.menu.added = (state.menu.added || []).filter(x => x !== i); save(); renderMenuView(); } else toast('No hay más opciones para esa comida'); }
 function menuAdd(i) {
     menuNewDay();
-    const ml = state.menu.meals[i]; mealToDiary(ml, ml.slot, todayISO());
+    const ml = state.menu.meals[i], d = menuDay(); mealToDiary(ml, ml.slot, d);
     state.menu.added = [...(state.menu.added || []), i]; track('food_logged'); ev('food_logged_menu'); afterLog(); renderMenuView();
-    toast(`✓ ${mealText(ml).name} → ${slotLow(ml.slot)}`);
+    toast(`✓ ${mealText(ml).name} → ${slotLow(ml.slot)}` + (d !== todayISO() ? ' · ' + tr('mañana') : ''));
 }
 async function menuAddAll() {
     menuNewDay();
     const left = state.menu.meals.map((_, i) => i).filter(i => !(state.menu.added || []).includes(i));
     if (!left.length) { toast('Ya está todo en tu diario'); return; }
-    if (!(await askConfirm(tr('¿Añadir {x} del menú a tu diario de hoy?', { x: tp(left.length, 'comida|plato', 'comidas|plato') }), 'Añadir'))) return;
-    left.forEach(i => { const ml = state.menu.meals[i]; mealToDiary(ml, ml.slot, todayISO()); });
+    const d = menuDay(), manana = d !== todayISO();
+    if (!(await askConfirm(tr(manana ? '¿Añadir {x} del menú a tu diario de mañana?' : '¿Añadir {x} del menú a tu diario de hoy?', { x: tp(left.length, 'comida|plato', 'comidas|plato') }), 'Añadir'))) return;
+    left.forEach(i => { const ml = state.menu.meals[i]; mealToDiary(ml, ml.slot, d); });
     state.menu.added = state.menu.meals.map((_, i) => i); track('food_logged'); ev('food_logged_menu'); afterLog(); renderMenuView();
-    toast('Menú añadido a tu diario de hoy');
+    toast(manana ? 'Menú añadido a tu diario de mañana' : 'Menú añadido a tu diario de hoy');
 }
 
 // =====================================================================

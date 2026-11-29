@@ -78,6 +78,12 @@ async function resetInputs() {
 function syncInputsFromState() {
     ['age', 'weight', 'height'].forEach(k => { $('n-' + k).value = state[k] || ''; $('r-' + k).value = state[k] || PAIRS[k][0]; });
     $('input-activity').value = String(state.activity);
+    activityHint();
+}
+// En el móvil el desplegable corta la frase: debajo se ve entera (ya traducida, sale del propio texto de la opción)
+function activityHint() {
+    const s = $('input-activity'), h = $('activity-hint'); if (!s || !h) return;
+    const o = s.options[s.selectedIndex]; h.textContent = o ? o.textContent : '';
 }
 
 function renderStaticToggles() {

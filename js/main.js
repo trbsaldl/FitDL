@@ -112,7 +112,7 @@ function init() {
         bindEl('r-' + k, 'input', function () { onPair(k, this); });
         bindEl('n-' + k, 'blur', function () { clampPair(k); });
     });
-    bindEl('input-activity', 'change', function () { setField('activity', parseFloat(this.value)); });
+    bindEl('input-activity', 'change', function () { setField('activity', parseFloat(this.value)); activityHint(); });
     bindEl('dia-date', 'change', function () { diaryDate = this.value || todayISO(); renderDiary(); });
     bindEl('chat-form', 'submit', function (e) { e.preventDefault(); coachSend(); });
     bindEl('trk-goal', 'change', function () { setGoalWeight(this.value); });

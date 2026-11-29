@@ -1,5 +1,18 @@
 # Cambios de FitDL
 
+## 3.33.0 · 29 de noviembre de 2026
+
+**Que no se pierdan tus datos, agua, menú de mañana, napolitanas y buscador**
+
+- Copia de seguridad: si llevas 7 días o más apuntando y no has guardado copia en 14 días (o nunca), «Hoy» te lo ofrece una vez («Ahora no» lo aparta 7 días). En el menú del perfil se ve cuándo fue la última. Tras perderse un perfil al cambiar la app de dirección.
+- Agua gratis en «Hoy»: vasos de 250 ml, con el objetivo que ya calculaba «Mi plan». Se guarda por día y va en las copias.
+- Menú del día por la noche (desde las 19 h): «Para mañana». Se apunta en el diario de mañana, no en el de hoy.
+- Mi plan: la actividad física se lee entera debajo del desplegable (en el móvil se cortaba).
+- 78 productos nuevos de Open Food Facts: napolitanas de chocolate, crema, jamón y queso y mixtas, palmeras, palmeritas, caracolas, berlinas, cañas y algo de Lidl (su panadería apenas está en Open Food Facts). Validados: kcal que cuadran, sin salsas «napolitana» ni rebozados, sin fichas de una pieza puestas como de 100 g.
+- Raciones de bollería sin sentido corregidas: ensaimadas (350 g → 70 g), berlina (280 g → 50 g), magdalenas «por cucharada» y trenza «por puñado».
+- Buscador: «de», «con», «y» ya no son obligatorias («napolitana de crema»); faltas y otros nombres («croisant», «medialuna», «cuernito», «pain au chocolat», «bola de Berlín», «cinnamon roll»); «chocolate» encuentra «cacao»; la palabra exacta va primero («pan» antes que «Panela») y se acabaron los resultados basura («ron con cola» → galletas).
+- `tests/mejoras-333.test.js` (4) y nueva prueba de raciones de bollería. 106 pruebas pasan.
+
 ## 3.32.1 · 17 de noviembre de 2026
 
 **Auditoría completa (ver `PUNTAJE.md`) y sus arreglos seguros**
