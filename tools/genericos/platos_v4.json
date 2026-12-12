@@ -1,0 +1,562 @@
+[
+ {
+  "id": "pollo_jamoncito_sin",
+  "name": "Jamoncito de pollo asado (sin piel)",
+  "cat": "prot",
+  "fdc": 2706003,
+  "usda": "Chicken drumstick, baked, broiled, or roasted, skin not eaten, from raw",
+  "kcal": 154,
+  "p": 24.1,
+  "f": 5.7,
+  "c": 0,
+  "fib": 0,
+  "alc": 0,
+  "sug": 0,
+  "serv": [
+   50,
+   "jamoncito",
+   "jamoncitos"
+  ],
+  "flags": "M"
+ },
+ {
+  "id": "pollo_jamoncito_con",
+  "name": "Jamoncito de pollo asado (con piel)",
+  "cat": "prot",
+  "fdc": 2706002,
+  "usda": "Chicken drumstick, baked, broiled, or roasted, skin eaten, from raw",
+  "kcal": 190,
+  "p": 23.2,
+  "f": 10.1,
+  "c": 0,
+  "fib": 0,
+  "alc": 0,
+  "sug": 0,
+  "serv": [
+   60,
+   "jamoncito",
+   "jamoncitos"
+  ],
+  "flags": "M"
+ },
+ {
+  "id": "pollo_contramuslo_asado",
+  "name": "Contramuslo de pollo asado (sin piel)",
+  "cat": "prot",
+  "fdc": 2706030,
+  "usda": "Chicken thigh, baked, broiled, or roasted, skin not eaten, from raw",
+  "kcal": 178,
+  "p": 24.6,
+  "f": 8.1,
+  "c": 0,
+  "fib": 0,
+  "alc": 0,
+  "sug": 0,
+  "serv": [
+   70,
+   "contramuslo",
+   "contramuslos"
+  ],
+  "flags": "M"
+ },
+ {
+  "id": "arroz_frito_pollo",
+  "name": "Arroz frito con pollo",
+  "cat": "platos",
+  "fdc": 2708953,
+  "usda": "Rice, fried, with chicken",
+  "kcal": 173,
+  "p": 7.3,
+  "f": 3.7,
+  "c": 26.7,
+  "fib": 0.9,
+  "alc": 0,
+  "sug": 0.5,
+  "serv": [
+   198,
+   "plato",
+   "platos"
+  ],
+  "flags": "M"
+ },
+ {
+  "id": "arroz_frito_gambas",
+  "name": "Arroz frito con gambas",
+  "cat": "platos",
+  "fdc": 2708956,
+  "usda": "Rice, fried, with shrimp",
+  "kcal": 166,
+  "p": 6.7,
+  "f": 3,
+  "c": 26.9,
+  "fib": 0.9,
+  "alc": 0,
+  "sug": 0.5,
+  "serv": [
+   198,
+   "plato",
+   "platos"
+  ],
+  "flags": "P"
+ },
+ {
+  "id": "arroz_frito_solo",
+  "name": "Arroz frito (sin carne)",
+  "cat": "platos",
+  "fdc": 2708951,
+  "usda": "Rice, fried, meatless",
+  "kcal": 174,
+  "p": 3.8,
+  "f": 3.2,
+  "c": 31.4,
+  "fib": 1.1,
+  "alc": 0,
+  "sug": 0.6,
+  "serv": [
+   166,
+   "plato",
+   "platos"
+  ],
+  "flags": "V"
+ },
+ {
+  "id": "arroz_coco",
+  "name": "Arroz con coco",
+  "cat": "platos",
+  "fdc": 2709032,
+  "usda": "Rice, cooked with coconut milk",
+  "kcal": 267,
+  "p": 3.6,
+  "f": 17.2,
+  "c": 24.7,
+  "fib": 1.9,
+  "alc": 0,
+  "sug": 3.3,
+  "serv": [
+   150,
+   "plato",
+   "platos"
+  ],
+  "flags": "N"
+ },
+ {
+  "id": "arroz_verduras_soja",
+  "name": "Arroz con verduras y salsa de soja",
+  "cat": "platos",
+  "fdc": 2709116,
+  "usda": "Rice, white, with vegetables, soy-based sauce, NS as to fat",
+  "kcal": 106,
+  "p": 2.2,
+  "f": 1.8,
+  "c": 18.7,
+  "fib": 1.1,
+  "alc": 0,
+  "sug": 1.7,
+  "serv": [
+   258,
+   "plato",
+   "platos"
+  ],
+  "flags": "N"
+ },
+ {
+  "id": "arroz_pilaf",
+  "name": "Arroz pilaf",
+  "cat": "platos",
+  "fdc": 2709077,
+  "usda": "Rice pilaf",
+  "kcal": 137,
+  "p": 3.3,
+  "f": 3,
+  "c": 23.7,
+  "fib": 0.4,
+  "alc": 0,
+  "sug": 0.5,
+  "serv": [
+   155,
+   "plato",
+   "platos"
+  ],
+  "flags": "V"
+ },
+ {
+  "id": "arroz_carne_picada",
+  "name": "Arroz con carne picada",
+  "cat": "platos",
+  "fdc": 2709088,
+  "usda": "Spanish rice with ground beef",
+  "kcal": 163,
+  "p": 9.7,
+  "f": 6.9,
+  "c": 14,
+  "fib": 0.8,
+  "alc": 0,
+  "sug": 1.2,
+  "serv": [
+   173,
+   "plato",
+   "platos"
+  ],
+  "flags": "M"
+ },
+ {
+  "id": "cuscus_cocido",
+  "name": "Cuscús cocido",
+  "cat": "hc",
+  "fdc": 2708441,
+  "usda": "Couscous, plain, cooked",
+  "kcal": 111,
+  "p": 3.8,
+  "f": 0.2,
+  "c": 21.7,
+  "fib": 1.4,
+  "alc": 0,
+  "sug": 0.1,
+  "serv": [
+   160,
+   "ración",
+   "raciones"
+  ],
+  "flags": "N G"
+ },
+ {
+  "id": "pasta_tomate_casera",
+  "name": "Espaguetis con tomate (caseros)",
+  "cat": "platos",
+  "fdc": 2708831,
+  "usda": "Pasta with tomato-based sauce, home recipe",
+  "kcal": 106,
+  "p": 3.7,
+  "f": 1.2,
+  "c": 18.1,
+  "fib": 1.8,
+  "alc": 0,
+  "sug": 2.9,
+  "serv": [
+   250,
+   "plato",
+   "platos"
+  ],
+  "flags": "V G"
+ },
+ {
+  "id": "macarrones_queso",
+  "name": "Macarrones con queso",
+  "cat": "platos",
+  "fdc": 2708811,
+  "usda": "Macaroni or noodles with cheese",
+  "kcal": 223,
+  "p": 8.7,
+  "f": 10.5,
+  "c": 21.9,
+  "fib": 1.2,
+  "alc": 0,
+  "sug": 2.4,
+  "serv": [
+   230,
+   "plato",
+   "platos"
+  ],
+  "flags": "V G L"
+ },
+ {
+  "id": "lasana_verduras",
+  "name": "Lasaña de verduras",
+  "cat": "platos",
+  "fdc": 2708759,
+  "usda": "Lasagna, meatless, with vegetables",
+  "kcal": 188,
+  "p": 11.2,
+  "f": 9.4,
+  "c": 13.3,
+  "fib": 1.2,
+  "alc": 0,
+  "sug": 2.4,
+  "serv": [
+   250,
+   "ración",
+   "raciones"
+  ],
+  "flags": "V G L"
+ },
+ {
+  "id": "raviolis_carne",
+  "name": "Raviolis de carne con tomate",
+  "cat": "platos",
+  "fdc": 2708764,
+  "usda": "Ravioli, meat-filled, with tomato sauce or meat sauce",
+  "kcal": 148,
+  "p": 8.7,
+  "f": 6.3,
+  "c": 13.5,
+  "fib": 1,
+  "alc": 0,
+  "sug": 1.7,
+  "serv": [
+   250,
+   "plato",
+   "platos"
+  ],
+  "flags": "M G L"
+ },
+ {
+  "id": "raviolis_queso",
+  "name": "Raviolis de queso (sin salsa)",
+  "cat": "platos",
+  "fdc": 2708767,
+  "usda": "Ravioli, cheese-filled, no sauce",
+  "kcal": 173,
+  "p": 7.4,
+  "f": 6.3,
+  "c": 21,
+  "fib": 0.7,
+  "alc": 0,
+  "sug": 0.2,
+  "serv": [
+   160,
+   "plato",
+   "platos"
+  ],
+  "flags": "V G L"
+ },
+ {
+  "id": "tortellini_queso_nata",
+  "name": "Tortellini de queso con nata",
+  "cat": "platos",
+  "fdc": 2708791,
+  "usda": "Tortellini, cheese-filled, with cream sauce",
+  "kcal": 153,
+  "p": 5.8,
+  "f": 7,
+  "c": 16.2,
+  "fib": 0.5,
+  "alc": 0,
+  "sug": 1.6,
+  "serv": [
+   250,
+   "plato",
+   "platos"
+  ],
+  "flags": "V G L"
+ },
+ {
+  "id": "tortellini_carne_tomate",
+  "name": "Tortellini de carne con tomate",
+  "cat": "platos",
+  "fdc": 2708785,
+  "usda": "Tortellini, meat-filled, with tomato sauce",
+  "kcal": 134,
+  "p": 6.6,
+  "f": 4.9,
+  "c": 14.8,
+  "fib": 1,
+  "alc": 0,
+  "sug": 1.3,
+  "serv": [
+   210,
+   "plato",
+   "platos"
+  ],
+  "flags": "M G L"
+ },
+ {
+  "id": "pasta_atun_bechamel",
+  "name": "Pasta con atún y bechamel (al horno)",
+  "cat": "platos",
+  "fdc": 2706570,
+  "usda": "Tuna noodle casserole with cream or white sauce",
+  "kcal": 168,
+  "p": 10.1,
+  "f": 7.3,
+  "c": 14.7,
+  "fib": 0.7,
+  "alc": 0,
+  "sug": 2.2,
+  "serv": [
+   280,
+   "plato",
+   "platos"
+  ],
+  "flags": "P G L"
+ },
+ {
+  "id": "cafe_latte",
+  "name": "Café latte",
+  "cat": "bebida",
+  "fdc": 2710386,
+  "usda": "Coffee, Latte",
+  "kcal": 43,
+  "p": 2.8,
+  "f": 1.6,
+  "c": 4.4,
+  "fib": 0,
+  "alc": 0,
+  "sug": 4.1,
+  "serv": [
+   250,
+   "taza",
+   "tazas"
+  ],
+  "flags": "V L ml"
+ },
+ {
+  "id": "cafe_latte_desnatada",
+  "name": "Café latte con leche desnatada",
+  "cat": "bebida",
+  "fdc": 2710387,
+  "usda": "Coffee, Latte, nonfat",
+  "kcal": 30,
+  "p": 2.9,
+  "f": 0.1,
+  "c": 4.4,
+  "fib": 0,
+  "alc": 0,
+  "sug": 4.2,
+  "serv": [
+   250,
+   "taza",
+   "tazas"
+  ],
+  "flags": "V L ml"
+ },
+ {
+  "id": "cafe_latte_vegetal",
+  "name": "Café latte con bebida vegetal (avena, soja…)",
+  "cat": "bebida",
+  "fdc": 2710388,
+  "usda": "Coffee, Latte, with non-dairy milk",
+  "kcal": 28,
+  "p": 1,
+  "f": 1.4,
+  "c": 2.7,
+  "fib": 0.1,
+  "alc": 0,
+  "sug": 1.7,
+  "serv": [
+   250,
+   "taza",
+   "tazas"
+  ],
+  "flags": "N ml"
+ },
+ {
+  "id": "cafe_latte_sirope",
+  "name": "Café latte con sirope",
+  "cat": "bebida",
+  "fdc": 2710389,
+  "usda": "Coffee, Latte, flavored",
+  "kcal": 55,
+  "p": 2.7,
+  "f": 1.6,
+  "c": 7.5,
+  "fib": 0,
+  "alc": 0,
+  "sug": 7.2,
+  "serv": [
+   250,
+   "taza",
+   "tazas"
+  ],
+  "flags": "V L ml"
+ },
+ {
+  "id": "cafe_moca",
+  "name": "Café moca",
+  "cat": "bebida",
+  "fdc": 2710410,
+  "usda": "Coffee, Cafe Mocha",
+  "kcal": 64,
+  "p": 2.6,
+  "f": 1.5,
+  "c": 10.2,
+  "fib": 0,
+  "alc": 0,
+  "sug": 9.3,
+  "serv": [
+   250,
+   "taza",
+   "tazas"
+  ],
+  "flags": "V L ml"
+ },
+ {
+  "id": "cafe_latte_hielo",
+  "name": "Café con leche con hielo (iced latte)",
+  "cat": "bebida",
+  "fdc": 2710431,
+  "usda": "Coffee, Iced Latte",
+  "kcal": 27,
+  "p": 1.8,
+  "f": 1,
+  "c": 2.8,
+  "fib": 0,
+  "alc": 0,
+  "sug": 2.5,
+  "serv": [
+   350,
+   "vaso",
+   "vasos"
+  ],
+  "flags": "V L ml"
+ },
+ {
+  "id": "cafe_frappe_moca",
+  "name": "Café frappé de moca",
+  "cat": "bebida",
+  "fdc": 2710416,
+  "usda": "Frozen mocha coffee drink",
+  "kcal": 66,
+  "p": 1.5,
+  "f": 0.9,
+  "c": 13.1,
+  "fib": 0,
+  "alc": 0,
+  "sug": 12.2,
+  "serv": [
+   350,
+   "vaso",
+   "vasos"
+  ],
+  "flags": "V L ml"
+ },
+ {
+  "id": "cafe_frio_envasado",
+  "name": "Café frío con leche y azúcar (lata o botella)",
+  "cat": "bebida",
+  "fdc": 2710430,
+  "usda": "Iced Coffee, pre-lightened and pre-sweetened",
+  "kcal": 31,
+  "p": 0.3,
+  "f": 1.1,
+  "c": 4.9,
+  "fib": 0,
+  "alc": 0,
+  "sug": 4.9,
+  "serv": [
+   250,
+   "lata o botella",
+   "latas o botellas"
+  ],
+  "flags": "V L ml"
+ },
+ {
+  "id": "avena_colombiana",
+  "name": "Avena (bebida colombiana) / atole de avena",
+  "cat": "bebida",
+  "fdc": 2710605,
+  "usda": "Atole de avena",
+  "kcal": 83,
+  "p": 1.7,
+  "f": 1.6,
+  "c": 15.3,
+  "fib": 0.2,
+  "alc": 0,
+  "sug": 14,
+  "serv": [
+   250,
+   "vaso",
+   "vasos"
+  ],
+  "flags": "V L G ml"
+ }
+]

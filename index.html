@@ -27,9 +27,9 @@
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
-    <!-- Los 3.618 productos de marca se cargan cuando la app ya está en pantalla (o antes, si abres el buscador):
+    <!-- Los productos de marca (más de 4.000) se cargan cuando la app ya está en pantalla (o antes, si abres el buscador):
          así la primera pantalla aparece mucho antes y no falta ningún alimento. -->
-    <meta name="fitdl-marcas" content="js/data/foods-marcas.js?v=479fd566ef">
+    <meta name="fitdl-marcas" content="js/data/foods-marcas.js?v=67574273b4">
     <link rel="preload" href="fonts/newsreader-600.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/plus-jakarta-sans-400.woff2" as="font" type="font/woff2" crossorigin>
     <!-- Rendimiento: estas dos también se usan en la primera pantalla (títulos en negrita e iconos del menú).
@@ -38,7 +38,7 @@
     <link rel="preload" href="fonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
     <style id="fonts-inline">@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/plus-jakarta-sans-400.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/plus-jakarta-sans-500.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/plus-jakarta-sans-600.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/plus-jakarta-sans-700.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/plus-jakarta-sans-800.woff2) format('woff2')}@font-face{font-family:'Newsreader';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/newsreader-500.woff2) format('woff2')}@font-face{font-family:'Newsreader';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/newsreader-600.woff2) format('woff2')}</style>
     <link rel="stylesheet" href="css/icons.css?v=8429318552">
-    <link rel="stylesheet" href="css/tailwind.css?v=e582f6ed77">
+    <link rel="stylesheet" href="css/tailwind.css?v=6d7a985ed8">
     <link rel="stylesheet" href="css/app.css?v=bb64743287">
     <script type="application/ld+json">
     {
@@ -574,7 +574,7 @@
     </footer>
 
     <div id="nd-celebrate" role="status" aria-live="polite" class="no-print"></div>
-    <div id="toast" role="status" aria-live="polite" class="toast no-print fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-3 rounded-2xl bg-mint-600 text-white text-xs font-bold shadow-xl opacity-0 pointer-events-none"></div>
+    <div id="toast" role="status" aria-live="polite" class="toast no-print fixed bottom-6 left-1/2 -translate-x-1/2 z-[95] px-4 py-3 rounded-2xl bg-mint-600 text-white text-xs font-bold shadow-xl opacity-0 pointer-events-none"></div>
 
     <div id="nd-sheet" class="no-print hidden fixed inset-0 z-[82] bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="nd-sheet-title" data-backdrop="closeSheet">
         <div class="w-full sm:max-w-lg max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-neutral-900 border border-neutral-800 shadow-2xl" style="padding-bottom: env(safe-area-inset-bottom, 0px)">
@@ -702,10 +702,10 @@
          Cloudflare Web Analytics es gratis y NO usa cookies ni guarda datos personales; aun así, al activarla
          hay que mencionarla en privacidad.html / privacy.html. -->
     <script src="js/data/lang-en.js?v=b3ebef7a70" defer></script>
-    <script src="js/data/foods-en.js?v=b80978ff14" defer></script>
+    <script src="js/data/foods-en.js?v=ab6b8f2378" defer></script>
     <script src="js/i18n.js?v=8cdc7722b0" defer></script>
-    <script src="js/core.js?v=b91e3117ff" defer></script>
-    <script src="js/data/foods.js?v=6502ed89ab" defer></script>
+    <script src="js/core.js?v=adf6522816" defer></script>
+    <script src="js/data/foods.js?v=1288ad7ec1" defer></script>
     <script src="js/data/exercises.js?v=bd72a47ab7" defer></script>
     <script src="js/calc.js?v=3387da0794" defer></script>
     <script src="js/analytics.js?v=2f8db68c17" defer></script>
@@ -717,7 +717,7 @@
     <script src="js/wizard.js?v=c18bc1fa04" defer></script>
     <script src="js/gym.js?v=26d10bbf8b" defer></script>
     <script src="js/barras.js?v=88d738685d" defer></script>
-    <script src="js/diary.js?v=57515c7246" defer></script>
+    <script src="js/diary.js?v=1c95910d90" defer></script>
     <script src="js/profiles.js?v=ab2e83cd6a" defer></script>
     <script src="js/dashboard.js?v=e370b37ae2" defer></script>
     <script src="js/kitchen.js?v=644f1b0028" defer></script>

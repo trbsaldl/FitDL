@@ -5,9 +5,9 @@
 const fs = require('fs'), path = require('path');
 const file = path.join(__dirname, '..', '..', 'js', 'data', 'foods-marcas.js');
 // marcas.json (la base de siempre) va primero para que sus ids no cambien; detrás, por orden de llegada:
-// marcas_v3.json (3.4), marcas_v4.json (3.5, añadidos a mano y comprobados) , marcas_v5.json (3.6, proteínas y despensa), marcas_v6.json (3.6, bebidas) marcas_v7.json (3.15, los más escaneados en España, revisados a mano) marcas_v8.json (3.21, Mercadona y frutos secos), marcas_v9.json (3.25, panes, pastas, galletas y bollos) y marcas_v10.json (3.33, napolitanas y bollería y panadería de Lidl)
+// marcas_v3.json (3.4), marcas_v4.json (3.5, añadidos a mano y comprobados) , marcas_v5.json (3.6, proteínas y despensa), marcas_v6.json (3.6, bebidas) marcas_v7.json (3.15, los más escaneados en España, revisados a mano) marcas_v8.json (3.21, Mercadona y frutos secos), marcas_v9.json (3.25, panes, pastas, galletas y bollos) , marcas_v10.json (3.33, napolitanas y bollería y panadería de Lidl) y marcas_v11.json (3.34, barritas, bollería, cereales y bebidas proteicas de todos los supermercados, y marcas colombianas)
 const extra = f => fs.existsSync(path.join(__dirname, f)) ? JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8')) : [];
-const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'marcas.json'), 'utf8')).concat(extra('marcas_v3.json'), extra('marcas_v4.json'), extra('marcas_v5.json'), extra('marcas_v6.json'), extra('marcas_v7.json'), extra('marcas_v8.json'), extra('marcas_v9.json'), extra('marcas_v10.json'));
+const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'marcas.json'), 'utf8')).concat(extra('marcas_v3.json'), extra('marcas_v4.json'), extra('marcas_v5.json'), extra('marcas_v6.json'), extra('marcas_v7.json'), extra('marcas_v8.json'), extra('marcas_v9.json'), extra('marcas_v10.json'), extra('marcas_v11.json'));
 // 3.33: bollería que se come por piezas con una ración sin sentido (6 g, 350 g, «por cucharada»…) → la pieza de la ficha genérica de la app
 const nrm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const PIEZA = [[/napolitana/, 80, 'napolitana', 'napolitanas'], [/ensaimada/, 70, 'ensaimada', 'ensaimadas'], [/magdalena|muffin/, 30, 'magdalena', 'magdalenas'],
@@ -34,7 +34,9 @@ const rows = M.map(m => {
     sug = sug != null && sug >= 0 ? Math.min(sug, m.c) : null; // nunca más azúcar que hidratos; sin dato = null (no un 0)
     // [id, nombre, marca, kcal, P, HC, G, fibra, [ración g, nombre, plural], emoji, ml, crudo, código de barras, azúcares]
     const serv = racionBolleria(m, m.serv && m.serv[0] === 100 && m.serv[1] === 'ración' && RAC[String(m.off)] ? RAC[String(m.off)] : m.serv);
-    return JSON.stringify([id, m.label, m.brand, m.kcal, m.p, m.c, m.f, m.fib, serv, m.em, m.ml, m.raw, m.off, sug]);
+    // 3.34: etiqueta en francés («Céréales») → en español; el id no cambia
+    const label = m.label.replace(/C[ée]r[ée]ales/g, 'Cereales').replace(/c[ée]r[ée]ales/g, 'cereales');
+    return JSON.stringify([id, label, m.brand, m.kcal, m.p, m.c, m.f, m.fib, serv, m.em, m.ml, m.raw, m.off, sug]);
 });
 const block = `// <marcas> (lo genera tools/marcas/off_embed.js · datos: Open Food Facts, licencia ODbL · ${new Date().toISOString().slice(0, 10)})
 const BRAND_FOODS = [

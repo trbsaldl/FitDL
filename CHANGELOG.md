@@ -1,5 +1,15 @@
 # Cambios de FitDL
 
+## 3.34.0 · 12 de diciembre de 2026
+
+**Más comida de supermercado, carnes, arroces, pastas, cafés y Colombia; avisos que ya se ven**
+
+- 472 productos nuevos de Open Food Facts de todos los supermercados: barritas (de cereales y proteicas), croissants y napolitanas, cereales, copos de avena y muesli, batidos y bebidas proteicas de Hacendado, Carrefour, Eroski, Consum, Alcampo, Aldi, Dia, Lidl y más. De Colombia: buñuelos, arepas, kumis, Pony Malta, Milo, panela, arequipe, avena Alpina, bocadillo veleño. Revisados uno a uno: kcal que cuadran, raciones de verdad (1 barrita, 1 bol de 40 g, 1 cacito de 30 g, 1 arepa, 1 buñuelo, 1 trozo de panela) y fuera las fichas imposibles.
+- 33 alimentos genéricos del USDA: entrecot, cadera/punta de anca, redondo, chuleta de lomo, alitas asadas, jamoncito y contramuslo asados; arroz frito (pollo, gambas, solo), arroz con coco, pilaf y con carne; cuscús; macarrones con queso, raviolis, tortellini, lasaña de verduras, pasta con atún y bechamel, espaguetis con tomate caseros; café latte (entero, desnatado, vegetal, con sirope), moca, con hielo, frappé y frío envasado; avena colombiana.
+- Avisos: los mensajes (errores del asistente como «Estatura entre 130 y 220 cm», «Añadido», «Deshacer») quedaban escondidos detrás de las ventanas. Ahora se ven siempre.
+- Buscador: «mocha», «arroz chino», «mac and cheese», «bife», «iced coffee», «bebida proteica», «aguapanela» encuentran lo que toca; lo básico sale antes que los platos y las marcas («arroz» → arroz blanco); se acabaron los resultados por trozos de marcas («cava» → sobaos, «gulas» → Gullón); la falta «bueñuelo» también encuentra buñuelos y «Céréales» sale como «Cereales».
+- `tests/alimentos-334.test.js` (6). 112 pruebas pasan.
+
 ## 3.33.0 · 29 de noviembre de 2026
 
 **Que no se pierdan tus datos, agua, menú de mañana, napolitanas y buscador**

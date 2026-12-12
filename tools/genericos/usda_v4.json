@@ -1,0 +1,102 @@
+[
+ {
+  "id": "res_entrecot_plancha",
+  "name": "Entrecot / lomo alto a la plancha (sin grasa)",
+  "cat": "prot",
+  "fdc": 169438,
+  "usda": "Beef, rib, eye, small end (ribs 10-12), separable lean only, trimmed to 0\" fat, choice, cooked, broiled",
+  "kcal": 205,
+  "p": 28.9,
+  "f": 9,
+  "c": 0,
+  "fib": 0,
+  "alc": 0,
+  "sug": 0,
+  "serv": [
+   200,
+   "filete",
+   "filetes"
+  ],
+  "flags": "M"
+ },
+ {
+  "id": "res_cadera_plancha",
+  "name": "Cadera / punta de anca a la plancha",
+  "cat": "prot",
+  "fdc": 168634,
+  "usda": "Beef, top sirloin, steak, separable lean only, trimmed to 0\" fat, all grades, cooked, broiled",
+  "kcal": 183,
+  "p": 30.6,
+  "f": 5.8,
+  "c": 0,
+  "fib": 0,
+  "alc": 0,
+  "sug": 0,
+  "serv": [
+   150,
+   "filete",
+   "filetes"
+  ],
+  "flags": "M"
+ },
+ {
+  "id": "res_redondo_magro",
+  "name": "Redondo / babilla de ternera asado (sin grasa)",
+  "cat": "prot",
+  "fdc": 170228,
+  "usda": "Beef, round, eye of round roast, boneless, separable lean and fat, trimmed to 0\" fat, all grades, cooked, roasted",
+  "kcal": 167,
+  "p": 29.7,
+  "f": 4.5,
+  "c": 0,
+  "fib": 0,
+  "alc": 0,
+  "sug": 0,
+  "serv": [
+   130,
+   "ración",
+   "raciones"
+  ],
+  "flags": "M"
+ },
+ {
+  "id": "cerdo_chuleta_lomo",
+  "name": "Chuleta de lomo de cerdo a la plancha (sin grasa)",
+  "cat": "prot",
+  "fdc": 168240,
+  "usda": "Pork, fresh, loin, center loin (chops), bone-in, separable lean only, cooked, broiled",
+  "kcal": 180,
+  "p": 26.8,
+  "f": 7.3,
+  "c": 0,
+  "fib": 0,
+  "alc": 0,
+  "sug": 0,
+  "serv": [
+   150,
+   "chuleta",
+   "chuletas"
+  ],
+  "flags": "M"
+ },
+ {
+  "id": "pollo_alitas_asadas",
+  "name": "Alitas de pollo asadas (con piel)",
+  "cat": "prot",
+  "fdc": 173630,
+  "usda": "Chicken, broilers or fryers, wing, meat and skin, cooked, roasted",
+  "kcal": 254,
+  "p": 23.8,
+  "f": 16.9,
+  "c": 0,
+  "fib": 0,
+  "alc": 0,
+  "sug": 0,
+  "serv": [
+   35,
+   "alita",
+   "alitas"
+  ],
+  "flags": "M"
+ }
+]

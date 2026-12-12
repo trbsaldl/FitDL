@@ -456,7 +456,7 @@ CHAIN_FOODS.forEach(([id, name, brand, kcal, p, c, f, fib, sug, serv, ml, src]) 
     FOODS.push({ id, name, brand, cat: 'marca', fast: 1, role, meals: 'BSLD', p, f, c, fib, kcal, min: 0, max: 0, flags: '', diaryOnly: 1, ...(serv ? { serv } : {}), ...(sug != null ? { sug } : {}), ...(ml ? { ml: 1 } : {}), src });
 });
 // </cadenas>
-// <usda> (lo genera tools/genericos/embed.js · USDA FoodData Central: SR Legacy y FNDDS, dominio público · ICBF: Tabla de Composición de Alimentos Colombianos 2018 · 2026-11-09)
+// <usda> (lo genera tools/genericos/embed.js · USDA FoodData Central: SR Legacy y FNDDS, dominio público · ICBF: Tabla de Composición de Alimentos Colombianos 2018 · 2026-12-12)
 // Alimentos crudos y cocinados con su ficha oficial (fdc = ficha del USDA · icbf = código de la tabla colombiana). HC sin fibra, como las etiquetas de la UE.
 D("u_pollo_asado_sin", "Pechuga de pollo asada (sin piel)", 'prot', 31, 3.6, 0, 0, [120,"filete","filetes"], '', 'M', {"sug":0,"fdc":171477});
 D("u_pollo_guisado", "Pechuga de pollo guisada / hervida", 'prot', 29, 3, 0, 0, [120,"filete","filetes"], '', 'M', {"sug":0,"fdc":171478});
@@ -1029,6 +1029,39 @@ D("u_mote_maiz", "Maíz pelado / mote cocido", 'hc', 1.5, 2.9, 11.4, 2.4, [85,"r
 D("u_chicharron_cerdo", "Chicharrón de cerdo", 'prot', 45, 41.7, 0, 0, [90,"ración","raciones"], '', 'M', {"sug":0,"fdc":2705895});
 D("u_pescado_frito", "Pescado frito", 'prot', 16, 17.2, 11.2, 0.5, [90,"ración","raciones"], '', 'P', {"sug":0.2,"fdc":2706227});
 D("u_chocolate_leche", "Chocolate caliente con leche", 'bebida', 2.7, 1.5, 16.5, 0, [248,"taza","tazas"], '', 'VL', {"ml":1,"sug":15.2,"fdc":2705473});
+D("u_res_entrecot_plancha", "Entrecot / lomo alto a la plancha (sin grasa)", 'prot', 28.9, 9, 0, 0, [200,"filete","filetes"], '', 'M', {"sug":0,"fdc":169438});
+D("u_res_cadera_plancha", "Cadera / punta de anca a la plancha", 'prot', 30.6, 5.8, 0, 0, [150,"filete","filetes"], '', 'M', {"sug":0,"fdc":168634});
+D("u_res_redondo_magro", "Redondo / babilla de ternera asado (sin grasa)", 'prot', 29.7, 4.5, 0, 0, [130,"ración","raciones"], '', 'M', {"sug":0,"fdc":170228});
+D("u_cerdo_chuleta_lomo", "Chuleta de lomo de cerdo a la plancha (sin grasa)", 'prot', 26.8, 7.3, 0, 0, [150,"chuleta","chuletas"], '', 'M', {"sug":0,"fdc":168240});
+D("u_pollo_alitas_asadas", "Alitas de pollo asadas (con piel)", 'prot', 23.8, 16.9, 0, 0, [35,"alita","alitas"], '', 'M', {"sug":0,"fdc":173630});
+D("u_pollo_jamoncito_sin", "Jamoncito de pollo asado (sin piel)", 'prot', 24.1, 5.7, 0, 0, [50,"jamoncito","jamoncitos"], '', 'M', {"sug":0,"fdc":2706003});
+D("u_pollo_jamoncito_con", "Jamoncito de pollo asado (con piel)", 'prot', 23.2, 10.1, 0, 0, [60,"jamoncito","jamoncitos"], '', 'M', {"sug":0,"fdc":2706002});
+D("u_pollo_contramuslo_asado", "Contramuslo de pollo asado (sin piel)", 'prot', 24.6, 8.1, 0, 0, [70,"contramuslo","contramuslos"], '', 'M', {"sug":0,"fdc":2706030});
+D("u_arroz_frito_pollo", "Arroz frito con pollo", 'platos', 7.3, 3.7, 26.7, 0.9, [198,"plato","platos"], '', 'M', {"sug":0.5,"fdc":2708953});
+D("u_arroz_frito_gambas", "Arroz frito con gambas", 'platos', 6.7, 3, 26.9, 0.9, [198,"plato","platos"], '', 'P', {"sug":0.5,"fdc":2708956});
+D("u_arroz_frito_solo", "Arroz frito (sin carne)", 'platos', 3.8, 3.2, 31.4, 1.1, [166,"plato","platos"], '', 'V', {"sug":0.6,"fdc":2708951});
+D("u_arroz_coco", "Arroz con coco", 'platos', 3.6, 17.2, 24.7, 1.9, [150,"plato","platos"], '', 'N', {"sug":3.3,"fdc":2709032});
+D("u_arroz_verduras_soja", "Arroz con verduras y salsa de soja", 'platos', 2.2, 1.8, 18.7, 1.1, [258,"plato","platos"], '', 'N', {"sug":1.7,"fdc":2709116});
+D("u_arroz_pilaf", "Arroz pilaf", 'platos', 3.3, 3, 23.7, 0.4, [155,"plato","platos"], '', 'V', {"sug":0.5,"fdc":2709077});
+D("u_arroz_carne_picada", "Arroz con carne picada", 'platos', 9.7, 6.9, 14, 0.8, [173,"plato","platos"], '', 'M', {"sug":1.2,"fdc":2709088});
+D("u_cuscus_cocido", "Cuscús cocido", 'hc', 3.8, 0.2, 21.7, 1.4, [160,"ración","raciones"], '', 'NG', {"sug":0.1,"fdc":2708441});
+D("u_pasta_tomate_casera", "Espaguetis con tomate (caseros)", 'platos', 3.7, 1.2, 18.1, 1.8, [250,"plato","platos"], '', 'VG', {"sug":2.9,"fdc":2708831});
+D("u_macarrones_queso", "Macarrones con queso", 'platos', 8.7, 10.5, 21.9, 1.2, [230,"plato","platos"], '', 'VGL', {"sug":2.4,"fdc":2708811});
+D("u_lasana_verduras", "Lasaña de verduras", 'platos', 11.2, 9.4, 13.3, 1.2, [250,"ración","raciones"], '', 'VGL', {"sug":2.4,"fdc":2708759});
+D("u_raviolis_carne", "Raviolis de carne con tomate", 'platos', 8.7, 6.3, 13.5, 1, [250,"plato","platos"], '', 'MGL', {"sug":1.7,"fdc":2708764});
+D("u_raviolis_queso", "Raviolis de queso (sin salsa)", 'platos', 7.4, 6.3, 21, 0.7, [160,"plato","platos"], '', 'VGL', {"sug":0.2,"fdc":2708767});
+D("u_tortellini_queso_nata", "Tortellini de queso con nata", 'platos', 5.8, 7, 16.2, 0.5, [250,"plato","platos"], '', 'VGL', {"sug":1.6,"fdc":2708791});
+D("u_tortellini_carne_tomate", "Tortellini de carne con tomate", 'platos', 6.6, 4.9, 14.8, 1, [210,"plato","platos"], '', 'MGL', {"sug":1.3,"fdc":2708785});
+D("u_pasta_atun_bechamel", "Pasta con atún y bechamel (al horno)", 'platos', 10.1, 7.3, 14.7, 0.7, [280,"plato","platos"], '', 'PGL', {"sug":2.2,"fdc":2706570});
+D("u_cafe_latte", "Café latte", 'bebida', 2.8, 1.6, 4.4, 0, [250,"taza","tazas"], '', 'VL', {"ml":1,"sug":4.1,"fdc":2710386});
+D("u_cafe_latte_desnatada", "Café latte con leche desnatada", 'bebida', 2.9, 0.1, 4.4, 0, [250,"taza","tazas"], '', 'VL', {"ml":1,"sug":4.2,"fdc":2710387});
+D("u_cafe_latte_vegetal", "Café latte con bebida vegetal (avena, soja…)", 'bebida', 1, 1.4, 2.7, 0.1, [250,"taza","tazas"], '', 'N', {"ml":1,"sug":1.7,"fdc":2710388});
+D("u_cafe_latte_sirope", "Café latte con sirope", 'bebida', 2.7, 1.6, 7.5, 0, [250,"taza","tazas"], '', 'VL', {"ml":1,"sug":7.2,"fdc":2710389});
+D("u_cafe_moca", "Café moca", 'bebida', 2.6, 1.5, 10.2, 0, [250,"taza","tazas"], '', 'VL', {"ml":1,"sug":9.3,"fdc":2710410});
+D("u_cafe_latte_hielo", "Café con leche con hielo (iced latte)", 'bebida', 1.8, 1, 2.8, 0, [350,"vaso","vasos"], '', 'VL', {"ml":1,"sug":2.5,"fdc":2710431});
+D("u_cafe_frappe_moca", "Café frappé de moca", 'bebida', 1.5, 0.9, 13.1, 0, [350,"vaso","vasos"], '', 'VL', {"ml":1,"sug":12.2,"fdc":2710416});
+D("u_cafe_frio_envasado", "Café frío con leche y azúcar (lata o botella)", 'bebida', 0.3, 1.1, 4.9, 0, [250,"lata o botella","latas o botellas"], '', 'VL', {"ml":1,"sug":4.9,"fdc":2710430});
+D("u_avena_colombiana", "Avena (bebida colombiana) / atole de avena", 'bebida', 1.7, 1.6, 15.3, 0.2, [250,"vaso","vasos"], '', 'VLG', {"ml":1,"sug":14,"fdc":2710605});
 // </usda>
 // <marcas> Los productos de marca viven ahora en js/data/foods-marcas.js, que se carga
 // después del primer dibujado (misma lista, solo llega un poco más tarde). // </marcas>

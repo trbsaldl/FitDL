@@ -356,13 +356,17 @@ function copyMealFromYesterday(slot) {
 // ---------- Hoja de búsqueda y registro ----------
 const fs = { slot: 'B', tab: 'recent', q: '', mode: 'list', food: null, editId: null };
 // Sinónimos y escrituras frecuentes, para que la búsqueda encuentre lo que la gente escribe
-const SYN = { espagueti: 'spaghetti', espaguetis: 'spaghetti', spagetti: 'spaghetti', macarron: 'macarrones', yogurt: 'yogur', yoghurt: 'yogur', cacahuate: 'cacahuete', mani: 'cacahuete', whey: 'whey', proteina: 'prote', proteinas: 'prote', hacendao: 'hacendado', mercadona: 'hacendado', cocacola: 'coca', 'coca-cola': 'coca', jamon: 'jamon', atun: 'atun',
+const SYN = { espagueti: 'spaghetti', espaguetis: 'spaghetti', spagetti: 'spaghetti', macarron: 'macarrones', yogurt: 'yogur', yoghurt: 'yogur', cacahuate: 'cacahuete', mani: 'cacahuete', whey: 'whey', proteina: 'prote', proteinas: 'prote', proteica: 'prote', proteicas: 'prote', proteico: 'prote', proteicos: 'prote', hacendao: 'hacendado', mercadona: 'hacendado', cocacola: 'coca', 'coca-cola': 'coca', jamon: 'jamon', atun: 'atun',
     // Bollería: faltas frecuentes y nombres de otros países
     croisant: 'croissant', croisants: 'croissant', croasan: 'croissant', croasant: 'croissant', cruason: 'croissant', croason: 'croissant', crosan: 'croissant', cruasanes: 'cruasan',
     medialuna: 'croissant', medialunas: 'croissant', cuernito: 'croissant', cuernitos: 'croissant', pain: 'napolitana', chocolat: 'chocolate',
-    berlin: 'berlina', cinnamon: 'canela', roll: 'rollo', rolls: 'rollo', donnut: 'donut', donnuts: 'donut', dount: 'donut', madalena: 'magdalena', madalenas: 'magdalena', napolitanna: 'napolitana' };
+    berlin: 'berlina', cinnamon: 'canela', roll: 'rollo', rolls: 'rollo', donnut: 'donut', donnuts: 'donut', dount: 'donut', madalena: 'magdalena', madalenas: 'magdalena', napolitanna: 'napolitana',
+    // Cafés (3.34)
+    mocha: 'moca', mocca: 'moca', mokka: 'moca', frapuccino: 'frappe', frappuccino: 'frappe', cappuccino: 'capuchino',
+    // Colombia: faltas frecuentes («bueñuelo»)
+    buenuelo: 'bunuelo', buenuelos: 'bunuelo', bunelo: 'bunuelo', bunelos: 'bunuelo' };
 // Palabras de enlace: «napolitana de crema» encuentra «Napolitanas crema cacao» aunque el nombre no lleve «de»
-const SEARCH_STOP = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'y', 'e', 'con', 'al', 'a', 'en', 'un', 'una', 'unos', 'unas', 'au', 'of', 'the']);
+const SEARCH_STOP = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'y', 'e', 'con', 'al', 'a', 'en', 'un', 'una', 'unos', 'unas', 'au', 'of', 'the', 'and']);
 // Palabras de Colombia y Latinoamérica para nombres escritos como en España («papa» encuentra «Patata cocida»)
 const REGION_WORDS = [
     [/\bpatata/, 'papa papas'], [/\bzumo/, 'jugo'], [/\balubia/, 'frijol frijoles'], [/\bjudias? verdes?/, 'habichuela habichuelas'],
@@ -370,9 +374,12 @@ const REGION_WORDS = [
     [/\bternera|\bvacuno/, 'carne res'], [/\btarta\b/, 'torta'], [/\bbizcocho/, 'ponque'], [/^cafe solo/, 'tinto'], [/^dulce de leche/, 'arequipe'],
     [/\bpimiento/, 'pimenton'], [/^carne picada vacuno/, 'molida'], [/\bgambas?\b|\blangostino/, 'camaron camarones'], [/\bpan de molde/, 'pan tajado'], [/^huevos revueltos/, 'pericos'],
     [/^platano(?!.*(macho|verde|maduro|patacon|frit|chips|cocido|asado))/, 'banano banana'],
+    // 3.34 · nombres de otros sitios para lo que se añadió
+    [/^arroz frito/, 'chino'], [/^macarrones con queso/, 'mac cheese'], [/^cafe con leche con hielo/, 'iced coffee'],
+    [/^(entrecot|lomo alto|filete de ternera|cadera)/, 'bife'], [/^solomillo de ternera/, 'lomo fino'],
 ];
 // Otros nombres de lo mismo, también en productos de marca («bola de Berlín» = berlina; «chocolate» encuentra «cacao»)
-const ALSO_WORDS = [[/\bberlinas?\b/, 'bola berlin'], [/\b(de|al|con) cacao\b|\bcacao\b.*\b(napolitana|palmera|croissant|berlina|bollo|caracola|trenza)|\b(napolitana|palmera|croissant|berlina|bollo|caracola|trenza)\w*\b.*\bcacao\b/, 'chocolate']];
+const ALSO_WORDS = [[/\bberlinas?\b/, 'bola berlin'], [/\bpanela\b/, 'aguapanela'], [/\b(de|al|con) cacao\b|\bcacao\b.*\b(napolitana|palmera|croissant|berlina|bollo|caracola|trenza)|\b(napolitana|palmera|croissant|berlina|bollo|caracola|trenza)\w*\b.*\bcacao\b/, 'chocolate']];
 const foodText = f => {
     let t = norm(`${f.name} ${f.brand || ''} ${f.alias || ''}`);
     t = ALSO_WORDS.reduce((s, [re, w]) => re.test(s) ? s + ' ' + w : s, t);
@@ -386,18 +393,27 @@ function searchFoods(q) {
     const freq = foodFreq();
     return FOODS.map(f => {
         const txt = foodText(f), words = txt.split(/[^a-z0-9ñ%+]+/);
+        // Las palabras que solo están en la marca cuentan si se escriben enteras o con 5+ letras: «cava» no encuentra «Loidi y Cavada»
+        const nameN = norm(f.name), nameW = f.brand ? nameN.split(/[^a-z0-9ñ%+]+/) : null;
+        const brandOnly = f.brand ? new Set(norm(f.brand).split(/[^a-z0-9ñ%+]+/).filter(w => !nameW.includes(w))) : null;
+        const pre = (w, t) => w.startsWith(t) && (t.length >= 5 || !brandOnly || !brandOnly.has(w));
         let score = 0;
         for (const t of toks) {
             // «cocidas» encuentra «cocido», «patatas» encuentra «patata»: se prueba también sin la terminación de género/número
-            const stem = t.length >= 5 ? t.replace(/(as|os|es|a|o|s)$/, '') : null;
+            // (la raíz con 4+ letras: «gulas» → «gul» encontraría «Gullón»)
+            let stem = t.length >= 5 ? t.replace(/(as|os|es|a|o|s)$/, '') : null;
+            if (stem && stem.length < 4) stem = null;
             if (words.includes(t)) score += 4; // la palabra exacta («pan») antes que las que solo empiezan igual («Panela»)
-            else if (words.some(w => w.startsWith(t))) score += 3;
-            else if (stem && words.some(w => w.startsWith(stem))) score += 2;
+            else if (words.some(w => pre(w, t))) score += 3;
+            else if (stem && words.some(w => pre(w, stem))) score += 2;
             // Dentro de otra palabra solo si es larga: si no, «cola» saldría en «choCOLAte» y «cava» en otros nombres
             else if (t.length >= 6 && txt.includes(t)) score += 1;
             else return null;
         }
-        if (norm(f.name).startsWith(toks[0])) score += 2;
+        // El nombre de otro país cuenta como el nombre: «arequipe» → Dulce de leche (genérico) antes que un producto llamado «Arequipe»
+        if (nameN.startsWith(toks[0]) || (!f.brand && !nameN.includes(toks[0]) && words.includes(toks[0]))) score += 2;
+        // Lo básico antes que los platos y las marcas: «pollo» → pollo asado antes que «Pollo al curry»; «arroz» → arroz blanco antes que «Arroz negro»
+        if (!f.brand && f.cat !== 'platos') score += 1;
         score += Math.min(4, (freq[f.id] || 0));
         return { f, score };
     }).filter(Boolean).sort((a, b) => b.score - a.score || a.f.name.length - b.f.name.length).slice(0, 60).map(x => x.f);
