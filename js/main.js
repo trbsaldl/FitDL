@@ -122,7 +122,7 @@ function init() {
     track('visit'); renderLocks();
     // Copia automática del día y petición al navegador para que NO borre los datos de la app por falta de espacio
     requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('nd-ready')));
-    setTimeout(() => autoBackup(), 1500);
+    setTimeout(() => { autoBackup(); rescatarDeCopias().then(() => copiaSemanal()).catch(() => { }); }, 1500);
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => { }); } catch (e) { }
 }
 // Si algo fallase al arrancar, en vez de una pantalla en blanco se ve cómo descargar los datos y recargar

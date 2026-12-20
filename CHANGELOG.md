@@ -1,5 +1,20 @@
 # Cambios de FitDL
 
+## 3.35.0 · 20 de diciembre de 2026
+
+**Gym más listo, copias semanales que no se pierden, icono nuevo y mejor SEO**
+
+- Gym: el buscador entiende palabras sueltas y nombres de gimnasio o en inglés («press banca», «bench», «dips», «femoral»…) y encuentra los 133 ejercicios (antes 20, como los de casa o el pullover, no salían nunca).
+- Gym: los recomendados empiezan por los músculos que faltan en el día y que menos series llevan en la semana (nadie se queda sin tríceps o sin pierna).
+- Gym: el objetivo de hoy usa el rango de cada ejercicio (8-12 multiarticulares, 10-15 aislamiento, 12-20 gemelos, laterales, core y antebrazo) y sube el peso con saltos realistas (+2,5 kg en press; +5 kg solo en sentadilla y peso muerto pesados). Si llevas 3 entrenos sin mejorar, propone una descarga del 10 %.
+- Gym: 1RM estimado en el progreso de cada ejercicio; en ejercicios sin peso (dominadas, flexiones) la gráfica sigue las repeticiones en vez de quedarse a 0.
+- Gym: «Isquios y glúteos» cuenta como un grupo en las series de la semana; gemelos, core, trapecio, antebrazo y aductores tienen su propio rango orientativo. Editar un entreno ya no borra el calentamiento ni el RIR. Botones de serie más grandes (40 px).
+- Datos: copias semanales en otro almacén del navegador (IndexedDB): las 8 últimas semanas, una al estrenar cada versión y la última del día. Si el navegador pierde los datos normales, al abrir la app ofrece recuperarlos. «Borrar todos los datos» las borra también.
+- Datos: «Enviar copia (Drive, correo…)» con el menú de compartir del móvil; el aviso para guardar copia sale cada 7 días (antes 14).
+- Escáner: como mucho 15 consultas por minuto a Open Food Facts (su límite oficial) y aviso de esperar si el servicio responde «demasiadas consultas».
+- Icono nuevo: la hoja de siempre dentro de un anillo de calorías, con los colores de la marca. Portada con título «Contador de calorías, macros y gym gratis», imagen para compartir (WhatsApp y redes) en la portada y en las 4.772 páginas «Calorías de…», y más datos para Google.
+- `tests/gym-335.test.js` (9) y prueba del aviso 429. 122 pruebas pasan.
+
 ## 3.34.0 · 12 de diciembre de 2026
 
 **Más comida de supermercado, carnes, arroces, pastas, cafés y Colombia; avisos que ya se ven**

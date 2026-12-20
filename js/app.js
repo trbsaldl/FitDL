@@ -92,5 +92,7 @@ async function wipeAll() {
     if (!(await askConfirm('¿Borrar TODOS los datos de FitDL en este dispositivo? Perfiles, diario, pesos, medidas y entrenos. No se puede deshacer: si quieres, guarda antes una copia de seguridad.', 'Continuar'))) return;
     if (!(await askConfirm('Última confirmación: se borrará todo.', 'Borrar todo'))) return;
     try { [PROFILES_KEY, STORAGE_KEY, ERR_KEY, USAGE_KEY, 'nutridl_events', 'nutridl_consent', 'nutridl_autobackup', 'nutridl_run'].forEach(k => localStorage.removeItem(k)); } catch (e) { }
+    // También las copias semanales (IndexedDB): «todo» es todo
+    await new Promise(ok => { try { const q = indexedDB.deleteDatabase('fitdl_copias'); q.onsuccess = q.onerror = q.onblocked = ok; } catch (e) { ok(); } setTimeout(ok, 1500); });
     location.reload();
 }

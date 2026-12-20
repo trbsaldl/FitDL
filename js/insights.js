@@ -85,13 +85,13 @@ function dayMoment() {
         btn: [tr('Ver qué incluye PRO'), () => { momentSeen('trial'); openPro(); }], btn2: [tr('Entendido'), () => dismissMoment('trial')] };
 
     // 0b. Copia de seguridad en archivo: los datos solo viven en este navegador. Con 7+ días apuntados y sin copia
-    //     en 14 días (o nunca), se ofrece; «Ahora no» lo aparta 7 días. Va antes que el resto: perder datos es lo más grave.
+    //     en 7 días (o nunca; 3.35: semanal, antes 14), se ofrece; «Ahora no» lo aparta 7 días. Va antes que el resto: perder datos es lo más grave.
     const bk = typeof backupAgeDays === 'function' ? backupAgeDays() : 0;
-    if (S.total >= 7 && (bk === null || bk >= 14) && (!M.backup || dayNum(today) - dayNum(M.backup) >= 7)) return {
+    if (S.total >= 7 && (bk === null || bk >= 7) && (!M.backup || dayNum(today) - dayNum(M.backup) >= 7)) return {
         k: 'backup', ic: '💾', kicker: bk === null ? tr('Aún no tienes copia') : tr('Última copia hace {k} días', { k: bk }),
         title: tr('Guarda una copia de tus datos'),
         sub: tr('Lo que apuntas solo está en este móvil. Si cambias de móvil, borras el navegador o la app cambia de dirección, con la copia lo recuperas todo. Guárdala en Drive o mándatela por correo.'),
-        btn: [tr('Guardar copia'), () => { momentSeen('backup'); exportProfiles(); renderDashboard(); }], btn2: [tr('Ahora no'), () => dismissMoment('backup')] };
+        btn: [tr('Guardar copia'), () => { momentSeen('backup'); (navigator.canShare ? shareProfiles : exportProfiles)(); renderDashboard(); }], btn2: [tr('Ahora no'), () => dismissMoment('backup')] };
 
     // 1. Vuelve después de unos días: ni regañar ni fingir que no ha pasado
     if (last && fuera >= 3 && M.back !== today) return {

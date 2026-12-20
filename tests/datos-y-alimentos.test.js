@@ -72,14 +72,20 @@ test('Registro de errores: sin correos, teléfonos ni lo que escribiste', () => 
     assert.ok(!/gmail|612|secreta/.test(m), m);
 });
 
-test('Open Food Facts: como mucho 20 búsquedas por minuto y no repite la misma', async () => {
+test('Open Food Facts: como mucho 15 búsquedas por minuto (su límite oficial) y no repite la misma', async () => {
     const { ctx, run } = loadApp();
     let calls = 0;
     ctx.fetch = async () => { calls++; return { ok: true, status: 200, json: async () => ({ product: { product_name: 'X', nutriments: {} } }) }; };
-    for (let i = 0; i < 20; i++) await run("offProduct('848000000" + String(1000 + i) + "')");
+    for (let i = 0; i < 15; i++) await run("offProduct('848000000" + String(1000 + i) + "')");
     await run("offProduct('8480000001000')"); // repetido: no vuelve a preguntar
-    assert.equal(calls, 20);
+    assert.equal(calls, 15);
     await assert.rejects(() => run("offProduct('8480000009999')"), e => e.limit === true);
+});
+
+test('Open Food Facts: si responde 429 (demasiadas consultas) sale el aviso de esperar, no el formulario', async () => {
+    const { ctx, run } = loadApp();
+    ctx.fetch = async () => ({ ok: false, status: 429, json: async () => ({}) });
+    await assert.rejects(() => run("offProduct('8480000000429')"), e => e.limit === true);
 });
 
 test('Coach: el chat empieza limpio cada día y el diario no se toca', () => {

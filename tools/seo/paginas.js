@@ -67,6 +67,12 @@ const page = ({ title, desc, canonical, body, ld }) => `<!DOCTYPE html>
     <meta property="og:title" content="${esc(title)}">
     <meta property="og:description" content="${esc(desc)}">
     <meta property="og:url" content="${canonical}">
+    <meta property="og:site_name" content="FitDL">
+    <meta property="og:locale" content="es_ES">
+    <meta property="og:image" content="https://trbsaldl.github.io/FitDL/icons/og-fitdl.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#110f0d">
     <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../css/fonts.css">

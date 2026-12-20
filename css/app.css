@@ -140,9 +140,9 @@ html { scrollbar-color: #4a3b2c #110f0d; } input, textarea { caret-color: #c59a6
 @media (hover: hover) and (pointer: fine) { .gym-daybtn:hover { border-color: rgba(197, 154, 109, .6); background: rgba(154, 107, 64, .18); } }
 .gym-bar { transition: width .5s var(--ease-out); }
 .gym-tabs { scrollbar-width: none; } .gym-tabs::-webkit-scrollbar { display: none; }
-.gset-grid { display: grid; grid-template-columns: 2.25rem 1fr 1fr 2.25rem; gap: .5rem; }
+.gset-grid { display: grid; grid-template-columns: 2.5rem 1fr 1fr 2.5rem; gap: .5rem; }
 /* Con el RIR encendido cabe una casilla mas, mas estrecha */
-.gset-grid.gset-rir { grid-template-columns: 2.25rem 1fr 1fr 3rem 2.25rem; gap: .4rem; }
+.gset-grid.gset-rir { grid-template-columns: 2.5rem 1fr 1fr 3rem 2.5rem; gap: .4rem; }
 @media (min-width: 1024px) { #gym-ex { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; } #gym-ex > * { margin: 0 !important; } #gym-ex > :only-child { grid-column: 1 / -1; } }
 #gym-records:not(.hidden) { animation: nd-fade .2s ease-out; }
 @media (max-width: 639px) { #gym-records:not(.hidden) > div { animation: nd-sheet .4s var(--ease-drawer); } }

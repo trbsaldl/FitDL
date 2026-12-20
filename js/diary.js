@@ -107,9 +107,9 @@ async function openScanner(slot) {
         const st = $('sc-status'); if (st) st.textContent = tr('Sin permiso para la cámara: escribe el código abajo');
     }
 }
-// Consultas a Open Food Facts con freno: como mucho 20 por minuto, una a la vez, 8 s de espera máxima
-// y memoria de los códigos ya buscados en esta sesión (no se repite la misma consulta)
-const OFF_LIMIT = { per: 60000, max: 20, log: [], busy: false, seen: new Map() };
+// Consultas a Open Food Facts con freno: como mucho 15 por minuto (su límite oficial para leer productos), una a la vez,
+// 8 s de espera máxima y memoria de los códigos ya buscados en esta sesión (no se repite la misma consulta)
+const OFF_LIMIT = { per: 60000, max: 15, log: [], busy: false, seen: new Map() };
 async function offProduct(code) {
     if (OFF_LIMIT.seen.has(code)) return OFF_LIMIT.seen.get(code);
     const now = Date.now();
@@ -121,6 +121,7 @@ async function offProduct(code) {
     try {
         const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_es,product_name_en,brands,nutriments,nutrition_data_per,serving_quantity,quantity`, ctl ? { signal: ctl.signal } : {});
         if (r.status === 404) { OFF_LIMIT.seen.set(code, null); return null; }
+        if (r.status === 429) { const e = new Error('limite'); e.limit = true; throw e; } // Open Food Facts pide esperar: mismo aviso que nuestro freno
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const j = await r.json();
         const p = (j && j.product) || null;

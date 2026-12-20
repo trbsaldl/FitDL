@@ -43,16 +43,49 @@ const perfText = sets => sets.slice(0, 4).map(s => setText(s)).join(' · ');
 // Primero subes repeticiones hasta la parte alta del rango; cuando llegas, subes peso y vuelves abajo.
 // Es la forma más usada y sencilla de progresar, y es lo que más piden en las reseñas de otras apps.
 // El salto de peso es el disco más pequeño realista: 2,5 kg con barra y 1-2 kg en mancuerna o máquina.
-const REPS_TOPE = 12;             // al llegar aquí, toca subir peso
-const saltoKg = kg => kg >= 60 ? 5 : kg >= 20 ? 2.5 : kg >= 10 ? 2 : 1;
+const REPS_TOPE = 12;             // al llegar aquí, toca subir peso (multiarticulares)
+// 3.35: el rango depende del ejercicio. Gemelos, laterales, deltoides posterior, core y antebrazo progresan mejor
+// con más repeticiones (12-20) y el aislamiento con 10-15 (Schoenfeld et al. 2021, «repetition continuum»).
+const PAT_ALTAS = new Set(['calves', 'lateral', 'reardelt', 'core']);
+function rangoReps(e) {
+    const x = e && e.id ? getEx(e.id) : null;
+    if (!x) return [8, REPS_TOPE];
+    if (PAT_ALTAS.has(x.pat) || x.group === 'Antebrazo' || x.group === 'Gemelos' || x.group === 'Core') return [12, 20];
+    if (x.type === 'iso') return [10, 15];
+    return [8, REPS_TOPE];
+}
+// Salto de peso: el disco más pequeño realista. Pierna con barra pesada sube 5 kg; el tren superior, 2,5 kg (5 kg en un press de 60 kg es un 8 %, demasiado)
+const PIERNA = new Set(['squat', 'hinge']);
+const saltoKg = (kg, e) => { const x = e && e.id ? getEx(e.id) : null; return kg >= 60 && (!x || PIERNA.has(x.pat)) ? 5 : kg >= 20 ? 2.5 : kg >= 10 ? 2 : 1; };
+// 1RM estimado (Epley): fiable hasta ~10-12 repeticiones; por encima se limita para no inflarlo
+const e1rm = s => s && s.kg > 0 && s.reps > 0 ? s.kg * (1 + Math.min(s.reps, 12) / 30) : 0;
+const mejorSerie = sets => sets.reduce((a, b) => (b.kg > a.kg || (b.kg === a.kg && b.reps > a.reps) ? b : a));
+// Sesiones de un ejercicio en orden de fecha (la mejor serie efectiva de cada una)
+function sesionesDe(e) {
+    const k = exKey(e), out = [];
+    state.workouts.slice().sort((a, b) => a.d.localeCompare(b.d) || a.id - b.id).forEach(w => {
+        const x = w.ex.find(y => exKey(y) === k); const ef = x ? efectivas(x.sets).filter(s => s.reps > 0) : [];
+        if (ef.length) out.push(mejorSerie(ef));
+    });
+    return out;
+}
+// Estancado: 3 sesiones seguidas sin superar la mejor marca de antes → descarga del 10 % y a subir otra vez
+function estancado(e) {
+    const S = sesionesDe(e); if (S.length < 4) return false;
+    const antes = Math.max(...S.slice(0, -3).map(e1rm)), ult = S.slice(-3).map(e1rm);
+    return antes > 0 && ult.every(v => v > 0 && v <= antes);
+}
+const redondeaKg = kg => kg >= 20 ? Math.round(kg / 2.5) * 2.5 : Math.round(kg * 2) / 2;
 function objetivoHoy(e) {
     const lp = efectivas(lastPerfOf(e));
     if (!lp || !lp.length) return null;
     // La serie de referencia es la mejor del último día (más peso y, a igualdad, más repeticiones)
-    const mejor = lp.reduce((a, b) => (b.kg > a.kg || (b.kg === a.kg && b.reps > a.reps) ? b : a));
+    const mejor = mejorSerie(lp);
     if (!mejor.reps) return null;
+    const [bajo, tope] = rangoReps(e);
     if (!mejor.kg) return { reps: mejor.reps + 1, kg: 0, porQue: tr('una repetición más que la última vez') };
-    if (mejor.reps >= REPS_TOPE) return { kg: Math.round((mejor.kg + saltoKg(mejor.kg)) * 10) / 10, reps: Math.max(6, Math.round(mejor.reps * 0.7)), porQue: tr('llegaste a {n} repeticiones: toca subir peso', { n: REPS_TOPE }) };
+    if (estancado(e)) return { kg: redondeaKg(mejor.kg * 0.9), reps: Math.max(bajo, Math.min(tope, mejor.reps)), descarga: true, porQue: tr('3 entrenos sin mejorar: baja un 10 % hoy y vuelve a subir desde ahí') };
+    if (mejor.reps >= tope) return { kg: Math.round((mejor.kg + saltoKg(mejor.kg, e)) * 10) / 10, reps: bajo, porQue: tr('llegaste a {n} repeticiones: toca subir peso', { n: tope }) };
     return { kg: mejor.kg, reps: mejor.reps + 1, porQue: tr('una repetición más con el mismo peso') };
 }
 const objetivoTxt = o => o ? (o.kg ? `${kgTxt(o.kg)} kg × ${o.reps}` : `× ${o.reps}`) : '';
@@ -130,6 +163,21 @@ function pickGymDay(i) { gymDay = i; renderGym(); }
 // Referencia habitual en hipertrofia: 10-20 series semanales por grupo muscular.
 // El músculo principal cuenta 1 serie; el secundario, media (ayuda pero no es el protagonista).
 const SERIES_MIN = 10, SERIES_MAX = 20;
+// 3.35: los músculos pequeños necesitan menos series directas (reciben trabajo de los multiarticulares). Rangos orientativos
+// para intermedios a partir de Schoenfeld et al. 2017 (≥10 series/semana para los grupos grandes); los de grupos pequeños
+// son prácticos (hay menos estudios), por eso se dicen «orientativos» en pantalla.
+const SERIES_RANGO = { Gemelos: [8, 16], Core: [6, 12], Trapecio: [6, 12], Antebrazo: [4, 10], Aductores: [6, 12] };
+const rangoSeries = g => SERIES_RANGO[g] || [SERIES_MIN, SERIES_MAX];
+// Músculos secundarios: «Hombros y tríceps» son dos, pero «Isquios y glúteos» es UN grupo de la app (3.35: antes se partía en
+// «Isquios» y «Glúteos», que no existen, y la pierna contaba de menos)
+let GRUPOS_EX = null;
+function gruposSec(sec) {
+    if (!sec) return [];
+    if (!GRUPOS_EX) GRUPOS_EX = new Set(EX.map(e => e.group));
+    const s = String(sec).trim(), cap = x => x.charAt(0).toUpperCase() + x.slice(1);
+    if (GRUPOS_EX.has(cap(s))) return [cap(s)];
+    return s.split(/\s*,\s*|\s+y\s+/).filter(Boolean).map(cap).filter(g => GRUPOS_EX.has(g));
+}
 function volumenSemana() {
     const desde = shiftISO(todayISO(), -6), por = {};
     for (const w of state.workouts) {
@@ -139,7 +187,7 @@ function volumenSemana() {
             if (!ej || !ej.group) continue; // los ejercicios que creaste tú no tienen grupo: no se inventa
             const n = efectivas(x.sets).filter(st => st.reps > 0).length;
             por[ej.group] = (por[ej.group] || 0) + n;
-            if (ej.sec) for (let g2 of String(ej.sec).split(/\s*(?:y|,)\s*/).filter(Boolean)) { g2 = g2.charAt(0).toUpperCase() + g2.slice(1); por[g2] = (por[g2] || 0) + n / 2; }
+            for (const g2 of gruposSec(ej.sec)) por[g2] = (por[g2] || 0) + n / 2;
         }
     }
     return Object.entries(por).map(([g, n]) => ({ g, n: Math.round(n * 10) / 10 })).sort((a, b) => b.n - a.n);
@@ -151,8 +199,8 @@ function volumenHtml() {
     return `<div class="glass-card rounded-3xl p-4 sm:p-6 space-y-3 border border-neutral-800">
         <div class="flex items-center justify-between gap-3"><h3 class="text-base font-extrabold text-neutral-100">${tr('Series por músculo (7 días)')}</h3><span class="text-xs font-bold text-neutral-400">${tr('{a}-{b} es lo habitual', { a: SERIES_MIN, b: SERIES_MAX })}</span></div>
         <div class="space-y-2">${V.map(v => {
-            const bajo = v.n < SERIES_MIN, alto = v.n > SERIES_MAX;
-            return `<div class="space-y-1"><div class="flex justify-between text-[11px] font-bold"><span class="text-neutral-300">${tr(v.g)}</span><span class="${alto ? 'text-amber-300' : bajo ? 'text-neutral-400' : 'text-ok-400'}">${fmt(v.n, v.n % 1 ? 1 : 0)} ${tr(v.n === 1 ? 'serie' : 'series')}</span></div>
+            const [mn, mx] = rangoSeries(v.g), bajo = v.n < mn, alto = v.n > mx;
+            return `<div class="space-y-1"><div class="flex justify-between text-[11px] font-bold"><span class="text-neutral-300">${tr(v.g)}${SERIES_RANGO[v.g] ? ` <span class="font-semibold text-neutral-500">· ${mn}-${mx}</span>` : ''}</span><span class="${alto ? 'text-amber-300' : bajo ? 'text-neutral-400' : 'text-ok-400'}">${fmt(v.n, v.n % 1 ? 1 : 0)} ${tr(v.n === 1 ? 'serie' : 'series')}</span></div>
             <div class="h-1.5 rounded-full bg-neutral-800 overflow-hidden"><div class="h-full rounded-full ${alto ? 'bg-amber-500' : bajo ? 'bg-neutral-600' : 'bg-ok-500'}" style="width:${Math.min(100, v.n / max * 100)}%"></div></div></div>`;
         }).join('')}</div>
         <p class="text-[11px] text-neutral-500">${tr('El músculo principal del ejercicio cuenta una serie; el secundario, media. Orientativo: lo que te funcione a ti manda.')}</p>
@@ -253,26 +301,28 @@ function gymExHtml(e, k) {
         <div class="flex items-start justify-between gap-2">
             <button type="button" ${ND.on(() => renameGymEx(k))} class="min-w-0 flex-1 text-left" aria-label="${tr('Cambiar el nombre de {n}', { n: esc(exLabel(e)) })}"><div class="text-sm font-extrabold text-mint-300 truncate" title="${esc(exLabel(e))}">${esc(exLabel(e))} <i class="fa-solid fa-pen text-[10px] text-neutral-500" aria-hidden="true"></i></div>
                 ${lp.length ? `<div class="text-[11px] text-neutral-400 truncate">${tr('Última vez:')} ${perfText(lp)}</div>` : ''}
-                ${obj ? `<div class="text-[11px] font-bold text-ok-400 truncate" title="${esc(obj.porQue)}"><i class="fa-solid fa-arrow-trend-up"></i> ${tr('Hoy prueba:')} ${objetivoTxt(obj)}</div>` : ''}</button>
+                ${obj ? (obj.descarga
+                    ? `<div class="text-[11px] font-bold text-amber-300"><i class="fa-solid fa-arrow-trend-down"></i> ${tr('Hoy descarga:')} ${objetivoTxt(obj)}<span class="block font-semibold text-neutral-400">${esc(obj.porQue)}</span></div>`
+                    : `<div class="text-[11px] font-bold text-ok-400 truncate" title="${esc(obj.porQue)}"><i class="fa-solid fa-arrow-trend-up"></i> ${tr('Hoy prueba:')} ${objetivoTxt(obj)}</div>`) : ''}</button>
             <div class="flex shrink-0">
-                ${canLink ? `<button ${ND.on(() => toggleSS(k))} class="w-8 h-8 rounded-lg text-neutral-500 hover:text-mint-300 hover:bg-neutral-800" aria-label="${tr('Hacer superserie de {a} con {b}', { a: esc(exLabel(e)), b: esc(exLabel(ex[k + 1])) })}" title="${tr('Superserie con el siguiente')}"><i class="fa-solid fa-link"></i></button>` : ''}
-                ${k > 0 ? `<button ${ND.on(() => moveGymEx(k, -1))} class="w-8 h-8 rounded-lg text-neutral-500 hover:text-neutral-200 hover:bg-neutral-800" aria-label="${tr('Subir {n}', { n: esc(exLabel(e)) })}"><i class="fa-solid fa-arrow-up"></i></button>` : ''}
-                ${k < curDay().ex.length - 1 ? `<button ${ND.on(() => moveGymEx(k, 1))} class="w-8 h-8 rounded-lg text-neutral-500 hover:text-neutral-200 hover:bg-neutral-800" aria-label="${tr('Bajar {n}', { n: esc(exLabel(e)) })}"><i class="fa-solid fa-arrow-down"></i></button>` : ''}
-                <button ${ND.on(() => removeGymEx(k))} class="w-8 h-8 rounded-lg text-neutral-500 hover:text-roseAccent-400 hover:bg-neutral-800" aria-label="${tr('Quitar {n}', { n: esc(exLabel(e)) })}"><i class="fa-solid fa-trash-can"></i></button>
+                ${canLink ? `<button ${ND.on(() => toggleSS(k))} class="w-10 h-10 rounded-lg text-neutral-500 hover:text-mint-300 hover:bg-neutral-800" aria-label="${tr('Hacer superserie de {a} con {b}', { a: esc(exLabel(e)), b: esc(exLabel(ex[k + 1])) })}" title="${tr('Superserie con el siguiente')}"><i class="fa-solid fa-link"></i></button>` : ''}
+                ${k > 0 ? `<button ${ND.on(() => moveGymEx(k, -1))} class="w-10 h-10 rounded-lg text-neutral-500 hover:text-neutral-200 hover:bg-neutral-800" aria-label="${tr('Subir {n}', { n: esc(exLabel(e)) })}"><i class="fa-solid fa-arrow-up"></i></button>` : ''}
+                ${k < curDay().ex.length - 1 ? `<button ${ND.on(() => moveGymEx(k, 1))} class="w-10 h-10 rounded-lg text-neutral-500 hover:text-neutral-200 hover:bg-neutral-800" aria-label="${tr('Bajar {n}', { n: esc(exLabel(e)) })}"><i class="fa-solid fa-arrow-down"></i></button>` : ''}
+                <button ${ND.on(() => removeGymEx(k))} class="w-10 h-10 rounded-lg text-neutral-500 hover:text-roseAccent-400 hover:bg-neutral-800" aria-label="${tr('Quitar {n}', { n: esc(exLabel(e)) })}"><i class="fa-solid fa-trash-can"></i></button>
             </div>
         </div>
         <div class="gset-grid${rirOn() ? ' gset-rir' : ''} text-[10px] font-bold uppercase text-neutral-500 px-1"><span class="text-center">${tr('Serie')}</span><span class="text-center">kg</span><span class="text-center">${tr('Reps')}</span>${rirOn() ? '<span class="text-center">RIR</span>' : ''}<span></span></div>
         ${e.s.map((s, i) => { const drop = s.t === 'drop', warm = s.t === 'warm', ld = (lp[i] && lp[i].drop) || []; return `<div class="gset-grid${rirOn() ? ' gset-rir' : ''} items-center">
-            <button type="button" ${ND.on(() => cicloSerie(k, i))} class="nd-settype ${drop ? 'is-drop' : ''} ${warm ? 'is-warm' : ''}" aria-pressed="${drop || warm}" aria-label="${drop ? tr('Serie {k}: dropset. Pulsa para cambiar a normal', { k: i + 1 }) : tr('Serie {k}: normal. Pulsa para cambiar a dropset', { k: i + 1 })}">${i + 1}${drop ? '<small>D</small>' : ''}</button>
+            <button type="button" ${ND.on(() => cicloSerie(k, i))} class="nd-settype ${drop ? 'is-drop' : ''} ${warm ? 'is-warm' : ''}" aria-pressed="${drop || warm}" aria-label="${drop ? tr('Serie {k}: dropset. Pulsa para cambiar a normal', { k: i + 1 }) : warm ? tr('Serie {k}: calentamiento. Pulsa para cambiar a dropset', { k: i + 1 }) : tr('Serie {k}: normal. Pulsa para cambiar a calentamiento', { k: i + 1 })}">${warm ? '○' : i + 1}${drop ? '<small>D</small>' : ''}</button>
             <input type="number" inputmode="decimal" step="0.5" min="0" value="${esc(String(s.kg))}" placeholder="${lp[i] && lp[i].kg ? lp[i].kg : 0}" ${ND.oninput(e => gymSet(k, i, 'kg', e.target.value))} class="w-full p-2.5 rounded-xl border border-neutral-800 bg-neutral-800 text-center font-bold" aria-label="${tr('Kilos serie {k}', { k: i + 1 })}">
             <input type="number" inputmode="numeric" min="0" value="${esc(String(s.r))}" placeholder="${lp[i] ? lp[i].reps : 0}" ${ND.oninput(e => gymSet(k, i, 'r', e.target.value))} class="w-full p-2.5 rounded-xl border border-neutral-800 bg-neutral-800 text-center font-bold" aria-label="${tr('Repeticiones serie {k}', { k: i + 1 })}">
             ${rirOn() ? `<input type="number" inputmode="numeric" min="0" max="10" value="${esc(String(s.rir == null ? '' : s.rir))}" placeholder="–" ${ND.oninput(e => gymRir(k, i, e.target.value))} class="w-full p-2.5 rounded-xl border border-neutral-800 bg-neutral-950 text-center text-sm font-bold" aria-label="${tr('RIR de la serie {k}', { k: i + 1 })}">` : ''}
-            <button ${ND.on(() => removeGymSet(k, i))} class="w-8 h-8 mx-auto rounded-lg text-neutral-600 hover:text-roseAccent-400" aria-label="${tr('Quitar serie {k}', { k: i + 1 })}" ${e.s.length < 2 ? 'disabled style="visibility:hidden"' : ''}><i class="fa-solid fa-xmark"></i></button>
+            <button ${ND.on(() => removeGymSet(k, i))} class="w-10 h-10 mx-auto rounded-lg text-neutral-600 hover:text-roseAccent-400" aria-label="${tr('Quitar serie {k}', { k: i + 1 })}" ${e.s.length < 2 ? 'disabled style="visibility:hidden"' : ''}><i class="fa-solid fa-xmark"></i></button>
         </div>${drop ? (s.d || []).map((d, j) => `<div class="gset-grid${rirOn() ? ' gset-rir' : ''} items-center nd-droprow">
             <span class="text-center text-xs font-extrabold text-amber-300" aria-hidden="true">↓</span>
             <input type="number" inputmode="decimal" step="0.5" min="0" value="${esc(String(d.kg))}" placeholder="${ld[j] && ld[j].kg ? ld[j].kg : 0}" ${ND.oninput(e => gymDrop(k, i, j, 'kg', e.target.value))} class="w-full p-2 rounded-xl border border-amber-400/25 bg-neutral-800/70 text-center font-bold" aria-label="${tr('Kilos bajada {j} de la serie {k}', { j: j + 2, k: i + 1 })}">
             <input type="number" inputmode="numeric" min="0" value="${esc(String(d.r))}" placeholder="${ld[j] ? ld[j].reps : 0}" ${ND.oninput(e => gymDrop(k, i, j, 'r', e.target.value))} class="w-full p-2 rounded-xl border border-amber-400/25 bg-neutral-800/70 text-center font-bold" aria-label="${tr('Repeticiones bajada {j} de la serie {k}', { j: j + 2, k: i + 1 })}">
-            ${rirOn() ? '<span></span>' : ''}<button type="button" ${ND.on(() => removeDrop(k, i, j))} class="w-8 h-8 mx-auto rounded-lg text-neutral-600 hover:text-roseAccent-400" aria-label="${tr('Quitar bajada {j} de la serie {k}', { j: j + 2, k: i + 1 })}"><i class="fa-solid fa-xmark"></i></button>
+            ${rirOn() ? '<span></span>' : ''}<button type="button" ${ND.on(() => removeDrop(k, i, j))} class="w-10 h-10 mx-auto rounded-lg text-neutral-600 hover:text-roseAccent-400" aria-label="${tr('Quitar bajada {j} de la serie {k}', { j: j + 2, k: i + 1 })}"><i class="fa-solid fa-xmark"></i></button>
         </div>`).join('') + `<button type="button" ${ND.on(() => addDrop(k, i))} class="nd-adddrop"><i class="fa-solid fa-plus"></i> ${tr('Bajada')}</button>` : ''}`; }).join('')}
         <button ${ND.on(() => addGymSet(k))} class="w-full py-2 rounded-xl bg-neutral-800 text-neutral-200 text-xs font-bold hover:bg-neutral-700"><i class="fa-solid fa-plus"></i> ${tr('Añadir serie')}</button>
         ${k === 0 ? '<p class="text-[11px] text-neutral-500">' + tr('Toca el número de una serie para marcarla como calentamiento (○) o dropset (↓). Los calentamientos no cuentan para tus récords.') + '</p>' : ''}
@@ -393,6 +443,44 @@ const myExBtn = (n, i, big) => big
         ? `<button ${ND.on(() => addMyEx(i))} class="px-3 py-2 rounded-xl bg-neutral-800/60 border border-roseAccent-400/40 text-xs font-bold text-neutral-200" aria-label="${tr('Quitar {n} de tus ejercicios', { n: esc(n) })}"><i class="fa-solid fa-xmark text-roseAccent-400"></i> ${esc(n)}</button>`
         : `<button ${ND.on(() => addMyEx(i))} class="px-3 py-2 rounded-xl bg-neutral-800/60 border border-neutral-800 hover:border-mint-500/40 text-xs font-bold text-neutral-200"><i class="fa-solid fa-plus text-mint-400"></i> ${esc(n)}</button>`;
 // Buscador de ejercicios + recomendaciones opcionales (multiarticulares básicos primero)
+// 3.35: se busca por palabras sueltas («press banca» encuentra «Press de banca con barra») y con los nombres
+// de siempre del gimnasio y en inglés. Antes se buscaba el texto pegado y solo entre los de gimnasio:
+// 20 ejercicios (los de casa, el pullover…) no salían nunca.
+const EX_SYN = { bench: 'banca', squat: 'sentadilla', sentadillas: 'sentadilla', deadlift: 'muerto', pm: 'muerto', dominada: 'dominadas', pullup: 'dominadas', pullups: 'dominadas',
+    jalon: 'jalon', polea: 'polea', row: 'remo', press: 'press', militar: 'militar', ohp: 'militar', biceps: 'biceps', triceps: 'triceps', gemelo: 'talones', gemelos: 'talones', pantorrilla: 'talones',
+    abdominales: 'core', abs: 'core', abdomen: 'core', hombro: 'hombros', pecho: 'pecho', pectoral: 'pecho', espalda: 'espalda', pierna: 'cuadriceps', piernas: 'cuadriceps', gluteo: 'gluteos', culo: 'gluteos',
+    femoral: 'isquios', femorales: 'isquios', cuadriceps: 'cuadriceps', lunge: 'zancadas', lunges: 'zancadas', zancada: 'zancadas', plank: 'plancha', curl: 'curl', fondo: 'fondos', dips: 'fondos', flexion: 'flexiones', pushup: 'flexiones', pushups: 'flexiones' };
+const EX_STOP = new Set(['de', 'del', 'con', 'en', 'la', 'el', 'a', 'al', 'y', 'the', 'with']);
+const exText = e => norm([e.name, tr(e.name), e.group, tr(e.group), e.sec || ''].join(' '));
+function exMatch(e, q) {
+    const words = exText(e).split(/[^a-z0-9ñ]+/).filter(Boolean);
+    const toks = q.split(/[^a-z0-9ñ]+/).filter(t => t && !EX_STOP.has(t));
+    if (!toks.length) return 0;
+    let score = 0;
+    for (const t of toks) {
+        const alts = [t, EX_SYN[t]].filter(Boolean);
+        if (alts.some(a => words.includes(a))) score += 3;
+        else if (alts.some(a => a.length >= 3 && words.some(w => w.startsWith(a)))) score += 2;
+        else if (t.length >= 4 && words.some(w => w.startsWith(t.slice(0, -1)))) score += 1; // «dominada» → «dominadas»
+        else return 0;
+    }
+    return score + (e.eq.includes('g') ? 0.5 : 0) + (e.top ? 0.5 : 0) + (norm(tr(e.name)).startsWith(toks[0]) ? 1 : 0);
+}
+// Recomendados (3.35): primero los músculos que faltan en este día y que menos series llevan en la semana,
+// con su mejor ejercicio (los marcados como básicos, luego los multiarticulares). Así nadie se queda sin tríceps o sin pierna.
+const GRUPOS_BASE = ['Pecho', 'Espalda', 'Cuádriceps', 'Isquios y glúteos', 'Hombros', 'Tríceps', 'Bíceps', 'Gemelos', 'Core']; // i18n-ignore (nombres internos de grupo; se traducen al mostrarlos)
+function recomendados(pool, d) {
+    const V = Object.fromEntries(volumenSemana().map(v => [v.g, v.n]));
+    const enDia = new Set(d.ex.map(e => e.id && getEx(e.id)).filter(Boolean).map(x => x.group));
+    const orden = GRUPOS_BASE.slice().sort((a, b) => (enDia.has(a) - enDia.has(b)) || ((V[a] || 0) - (V[b] || 0)) || GRUPOS_BASE.indexOf(a) - GRUPOS_BASE.indexOf(b));
+    const out = [];
+    for (const g of orden) {
+        const c = pool.filter(e => e.group === g && !out.includes(e)).sort((a, b) => (b.top || 0) - (a.top || 0) || (b.type === 'comp') - (a.type === 'comp') || (b.easy || 0) - (a.easy || 0));
+        if (c[0]) out.push(c[0]);
+        if (out.length >= 6) break;
+    }
+    return out;
+}
 function renderGymSearch() {
     const qi = $('gym-q'); if (!qi) return;
     const q = norm(qi.value.trim()), d = curDay(), have = new Set(d.ex.map(exKey));
@@ -401,16 +489,15 @@ function renderGymSearch() {
     if (q) {
         myExShown = mine.filter(n => norm(n).includes(q)).slice(0, 5);
         const exact = myExShown.some(n => norm(n) === q);
-        const hits = pool.filter(e => norm([e.name, tr(e.name), e.group, tr(e.group)].join(' ')).includes(q)).slice(0, 8);
+        const hits = EX.filter(e => !have.has(e.id)).map(e => ({ e, s: exMatch(e, q) })).filter(x => x.s > 0)
+            .sort((a, b) => b.s - a.s || a.e.name.length - b.e.name.length).slice(0, 8).map(x => x.e);
         $('gym-results').innerHTML = myExShown.map((n, i) => myExBtn(n, i, 1)).join('') + hits.map(e => { const eid = e.id; return `<button ${ND.on(() => addGymEx(eid, getEx(eid).name))} class="text-left px-3 py-2.5 rounded-xl bg-neutral-800/60 border border-neutral-800 hover:border-mint-500/40 text-sm font-bold text-neutral-100 flex items-center justify-between gap-2"><span class="truncate">${esc(tr(e.name))}</span><span class="text-[11px] font-semibold text-neutral-400 whitespace-nowrap">${esc(tr(e.group))}</span></button>`; }).join('') +
             (exact ? '' : `<button ${ND.on(addTypedEx)} class="text-left px-3 py-2.5 rounded-xl border border-dashed border-mint-500/40 text-sm font-bold text-mint-300 hover:bg-mint-500/10"><i class="fa-solid fa-plus"></i> ${tr('Añadir «{n}»', { n: esc(qi.value.trim()) })}</button>`);
         $('gym-sugg').innerHTML = '';
         return;
     }
     $('gym-results').innerHTML = '';
-    const top = pool.filter(e => e.top);
-    const off = (gymDay * 5) % Math.max(1, top.length);
-    const sugg = [...top.slice(off), ...top.slice(0, off)].slice(0, 6);
+    const sugg = recomendados(pool, d);
     myExShown = mine.slice(0, 8);
     if (!myExShown.length) myExEdit = false;
     $('gym-sugg').innerHTML = (myExShown.length ? `<div class="flex items-center justify-between mb-2"><span class="text-[11px] font-bold uppercase tracking-wider text-neutral-500">${tr('Tus ejercicios')}</span><button type="button" ${ND.on(toggleMyExEdit)} class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${myExEdit ? 'bg-mint-600 text-white' : 'text-neutral-400 hover:bg-neutral-800'}">${myExEdit ? '<i class="fa-solid fa-check"></i> ' + tr('Listo') : '<i class="fa-solid fa-pen"></i> ' + tr('Editar')}</button></div>
@@ -591,7 +678,7 @@ function editWorkout(id) {
             ${w.ex.map((e, k) => `<div class="rounded-2xl bg-neutral-800/50 border border-neutral-800 p-3 space-y-2">
                 <div class="text-sm font-extrabold text-mint-300">${esc(exLabel(e))}</div>
                 <div class="gset-grid text-[10px] font-bold uppercase text-neutral-500"><span class="text-center">${tr('Serie')}</span><span class="text-center">kg</span><span class="text-center">${tr('Reps')}</span><span></span></div>
-                ${e.sets.map((s, i) => `<div class="gset-grid items-center"><span class="text-center text-xs font-extrabold text-neutral-300">${i + 1}</span>
+                ${e.sets.map((s, i) => `<div class="gset-grid items-center"><span class="text-center text-xs font-extrabold text-neutral-300"${esCalent(s) ? ` title="${tr('Calentamiento')}"` : ''}>${esCalent(s) ? '○' : i + 1}</span>
                     <input data-w="${k}-${i}-kg" type="number" inputmode="decimal" step="0.5" min="0" value="${s.kg || ''}" placeholder="0" class="w-full p-2.5 rounded-xl border border-neutral-800 bg-neutral-800 text-center font-bold" aria-label="${tr('Kilos serie {k}', { k: i + 1 })}">
                     <input data-w="${k}-${i}-reps" type="number" inputmode="numeric" min="0" value="${s.reps || ''}" placeholder="0" class="w-full p-2.5 rounded-xl border border-neutral-800 bg-neutral-800 text-center font-bold" aria-label="${tr('Repeticiones serie {k}', { k: i + 1 })}"><span>${isDrop(s) ? '<span class="nd-droptag">D</span>' : ''}</span></div>${isDrop(s) ? s.drop.map((d, j) => `<div class="gset-grid items-center nd-droprow"><span class="text-center text-xs font-extrabold text-amber-300" aria-hidden="true">↓</span>
                     <input data-w="${k}-${i}-d${j}-kg" type="number" inputmode="decimal" step="0.5" min="0" value="${d.kg || ''}" placeholder="0" class="w-full p-2 rounded-xl border border-amber-400/25 bg-neutral-800/70 text-center font-bold" aria-label="${tr('Kilos bajada {j} de la serie {k}', { j: j + 2, k: i + 1 })}">
@@ -605,7 +692,9 @@ function saveWorkoutEdit(id) {
     const w = state.workouts.find(x => x.id === id); if (!w) return;
     const val = (k, i, f) => num(document.querySelector(`#nd-sheet [data-w="${k}-${i}-${f}"]`).value) || 0;
     w.ex = w.ex.map((e, k) => ({ ...e, sets: e.sets.map((s, i) => {
-        const set = { kg: Math.max(0, val(k, i, 'kg')), reps: Math.max(0, Math.round(val(k, i, 'reps'))) };
+        // Se conservan las marcas de la serie (calentamiento «w», RIR): antes se perdían al editar y el calentamiento contaba como récord
+        const set = { ...s, kg: Math.max(0, val(k, i, 'kg')), reps: Math.max(0, Math.round(val(k, i, 'reps'))) };
+        delete set.drop;
         if (isDrop(s)) { const drop = s.drop.map((d, j) => ({ kg: Math.max(0, val(k, i, `d${j}-kg`)), reps: Math.max(0, Math.round(val(k, i, `d${j}-reps`))) })).filter(d => d.reps > 0); if (drop.length) set.drop = drop; }
         return set;
     }).filter(s => s.reps > 0) })).filter(e => e.sets.length);
@@ -617,27 +706,32 @@ function openProgress(key) {
     const pts = [];
     state.workouts.slice().sort((a, b) => a.d.localeCompare(b.d) || a.id - b.id).forEach(w => w.ex.forEach(e => {
         if (exKey(e) !== key) return;
-        const top = e.sets.reduce((a, s) => s.kg > a.kg || (s.kg === a.kg && s.reps > a.reps) ? s : a, e.sets[0]);
+        const ef = efectivas(e.sets); if (!ef.length) return;
+        const top = mejorSerie(ef);
         pts.push({ d: w.d, kg: top.kg, reps: top.reps, name: e.name, id: e.id });
     }));
     if (!pts.length) return;
     const name = exLabel(pts[pts.length - 1]);
     const first = pts[0], last = pts[pts.length - 1], diff = last.kg - first.kg;
+    // 3.35: sin peso (dominadas, flexiones…) la gráfica sigue las repeticiones; con peso se enseña también el 1RM estimado
+    const sinPeso = pts.every(p => !p.kg), rm = Math.max(...pts.map(e1rm));
+    const pv = p => sinPeso ? `${p.reps} ${tr('reps')}` : `${kgTxt(p.kg)} kg`, dv = sinPeso ? last.reps - first.reps : diff;
     openSheet(`<i class="fa-solid fa-chart-line text-mint-400"></i> ${esc(name)}`, `
         <div class="space-y-4">
             <div class="grid grid-cols-3 gap-2 text-center">
-                <div class="p-3 rounded-2xl bg-neutral-800/60 border border-neutral-800"><div class="text-[10px] font-bold uppercase text-neutral-400">${tr('Primero')}</div><div class="text-lg font-extrabold">${kgTxt(first.kg)} kg</div></div>
-                <div class="p-3 rounded-2xl bg-neutral-800/60 border border-neutral-800"><div class="text-[10px] font-bold uppercase text-neutral-400">${tr('Último')}</div><div class="text-lg font-extrabold">${kgTxt(last.kg)} kg</div></div>
-                <div class="p-3 rounded-2xl bg-neutral-800/60 border border-neutral-800"><div class="text-[10px] font-bold uppercase text-neutral-400">${tr('Cambio')}</div><div class="text-lg font-extrabold ${diff > 0 ? 'text-mint-300' : ''}">${diff > 0 ? '+' : ''}${kgTxt(diff)} kg</div></div>
+                <div class="p-3 rounded-2xl bg-neutral-800/60 border border-neutral-800"><div class="text-[10px] font-bold uppercase text-neutral-400">${tr('Primero')}</div><div class="text-lg font-extrabold">${pv(first)}</div></div>
+                <div class="p-3 rounded-2xl bg-neutral-800/60 border border-neutral-800"><div class="text-[10px] font-bold uppercase text-neutral-400">${tr('Último')}</div><div class="text-lg font-extrabold">${pv(last)}</div></div>
+                <div class="p-3 rounded-2xl bg-neutral-800/60 border border-neutral-800"><div class="text-[10px] font-bold uppercase text-neutral-400">${tr('Cambio')}</div><div class="text-lg font-extrabold ${dv > 0 ? 'text-mint-300' : ''}">${dv > 0 ? '+' : ''}${sinPeso ? dv + ' ' + tr('reps') : kgTxt(dv) + ' kg'}</div></div>
             </div>
+            ${rm > 0 ? `<div class="p-3 rounded-2xl bg-mint-500/10 border border-mint-500/30 text-sm"><span class="font-extrabold text-mint-300">${tr('1RM estimado:')} ${kgTxt(Math.round(rm * 2) / 2)} kg</span> <span class="text-neutral-400">· ${tr('el peso que podrías levantar una vez, calculado con tu mejor serie (fórmula de Epley). Orientativo: no hace falta probarlo.')}</span></div>` : ''}
             <div id="pg-chart"></div>
-            <div class="divide-y divide-neutral-800 text-sm">${pts.slice().reverse().slice(0, 10).map(p => `<div class="flex justify-between py-2"><span class="text-neutral-400">${new Date(p.d + 'T12:00:00').toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' })}</span><span class="font-bold">${kgTxt(p.kg)} kg × ${p.reps}</span></div>`).join('')}</div>
+            <div class="divide-y divide-neutral-800 text-sm">${pts.slice().reverse().slice(0, 10).map(p => `<div class="flex justify-between py-2"><span class="text-neutral-400">${new Date(p.d + 'T12:00:00').toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' })}</span><span class="font-bold">${objetivoTxt({ kg: p.kg, reps: p.reps })}</span></div>`).join('')}</div>
         </div>`);
     const dl = d => new Date(d + 'T12:00:00').toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
     lineChart($('pg-chart'), {
-        aria: tr('Progreso de {n}', { n: name }), legend: tr('Peso más alto de cada entreno (kg)'), dec: 0, minPad: 2.5,
-        points: pts.map((p, i) => ({ x: i, y: p.kg, tip: `${dl(p.d)}: ${kgTxt(p.kg)} kg × ${p.reps}` })),
-        line: pts.map((p, i) => ({ x: i, y: p.kg })),
+        aria: tr('Progreso de {n}', { n: name }), legend: sinPeso ? tr('Repeticiones de la mejor serie de cada entreno') : tr('Peso más alto de cada entreno (kg)'), dec: 0, minPad: sinPeso ? 1 : 2.5,
+        points: pts.map((p, i) => ({ x: i, y: sinPeso ? p.reps : p.kg, tip: `${dl(p.d)}: ${p.kg ? kgTxt(p.kg) + ' kg × ' : '× '}${p.reps}` })),
+        line: pts.map((p, i) => ({ x: i, y: sinPeso ? p.reps : p.kg })),
         xLabels: [dl(first.d), pts.length > 1 ? dl(last.d) : ''],
     });
 }

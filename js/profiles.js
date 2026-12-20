@@ -109,6 +109,7 @@ function renderProfileChip() {
             <button ${ND.on(() => { closeProfileMenu(); openWizard('edit'); })} class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-neutral-800 text-left"><i class="fa-solid fa-pen w-7 text-center text-neutral-400"></i>${tr('Editar mis datos')}</button>
             <button ${ND.on(newProfile)} class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-neutral-800 text-left"><i class="fa-solid fa-user-plus w-7 text-center text-neutral-400"></i>${tr('Añadir otra persona')}</button>
             <button ${ND.on(exportProfiles)} class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-neutral-800 text-left"><i class="fa-solid fa-download w-7 text-center text-neutral-400"></i><span class="flex-1 min-w-0">${tr('Guardar copia de seguridad')}<span class="block text-[11px] ${(() => { const b = backupAgeDays(); return b === null || b >= 14 ? 'text-amber-300' : 'text-neutral-500'; })()}">${(() => { const b = backupAgeDays(); return b === null ? tr('Aún no has guardado ninguna') : b === 0 ? tr('Última: hoy') : tr(b === 1 ? 'Última: hace {k} día' : 'Última: hace {k} días', { k: b }); })()}</span></span></button>
+            <button ${ND.on(shareProfiles)} class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-neutral-800 text-left"><i class="fa-solid fa-share-nodes w-7 text-center text-neutral-400"></i>${tr('Enviar copia (Drive, correo…)')}</button>
             <button ${ND.on(importProfiles)} class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-neutral-800 text-left"><i class="fa-solid fa-upload w-7 text-center text-neutral-400"></i>${tr('Cargar una copia')}</button>
             <button ${ND.on(openAutoBackups)} class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-neutral-800 text-left"><i class="fa-solid fa-clock-rotate-left w-7 text-center text-neutral-400"></i>${tr('Copias automáticas')}</button>
             <button ${ND.on(() => deleteProfile(profiles.current))} class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-neutral-800 text-left text-roseAccent-600"><i class="fa-solid fa-trash w-7 text-center"></i>${tr('Borrar mi perfil')}</button>
@@ -172,8 +173,15 @@ function openAutoBackups() {
         <div class="space-y-4">
             <p class="text-sm text-neutral-300">${tr('Cada día se guarda sola una copia de todo en este dispositivo (las 3 últimas). Si borras algo sin querer, vuelve a como estaba ese día.')}</p>
             ${L.length ? `<div class="divide-y divide-neutral-800 border border-neutral-800 rounded-xl">${L.map((b, i) => `<div class="flex items-center gap-3 p-3"><div class="flex-1 min-w-0"><div class="text-sm font-bold text-neutral-100">${esc(new Date(b.t).toLocaleString(locale(), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))}</div><div class="text-xs text-neutral-400">${tp(b.n, 'perfil', 'perfiles')}</div></div><button ${ND.on(() => restoreAutoBackup(i))} class="nd-mbtn">${tr('Restaurar')}</button></div>`).join('')}</div>` : '<p class="text-sm text-neutral-400">' + tr('Aún no hay copias. Se crea la primera hoy mismo.') + '</p>'}
+            <div id="copias-sem"></div>
             <p class="text-xs text-neutral-400">${tr('Para no perder nada si cambias de móvil o borras el navegador, guarda también de vez en cuando una copia en archivo (menú del perfil → «Guardar copia de seguridad»).')}</p>
         </div>`);
+    copiasGuardadas().then(S => {
+        const box = $('copias-sem'); if (!box) return;
+        const sem = S.filter(x => x.k.startsWith('w-'));
+        box.innerHTML = sem.length ? `<h3 class="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">${tr('Copias semanales (8 semanas)')}</h3><div class="divide-y divide-neutral-800 border border-neutral-800 rounded-xl">${sem.map(b => `<div class="flex items-center gap-3 p-3"><div class="flex-1 min-w-0"><div class="text-sm font-bold text-neutral-100">${esc(new Date(b.t).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' }))}</div><div class="text-xs text-neutral-400">${tp(b.n || 1, 'perfil', 'perfiles')}</div></div><button data-k="${esc(b.k)}" class="nd-mbtn">${tr('Restaurar')}</button></div>`).join('')}</div>` : '';
+        box.querySelectorAll('button[data-k]').forEach(btn => btn.addEventListener('click', () => restaurarSemanal(btn.dataset.k)));
+    });
 }
 async function restoreAutoBackup(i) {
     const b = autoList()[i]; if (!b) return;
@@ -181,6 +189,9 @@ async function restoreAutoBackup(i) {
     let p; try { p = JSON.parse(b.data); } catch (e) { toast('Esa copia está dañada'); return; }
     if (!p || !p.list || typeof p.list !== 'object') { toast('Esa copia está dañada'); return; }
     save(); autoBackup(true); // la situación actual queda guardada como copia de hoy
+    usarCopia(p);
+}
+function usarCopia(p) {
     profiles = p;
     if (!profiles.current || !profiles.list[profiles.current]) profiles.current = Object.keys(profiles.list)[0] || null;
     state = mergeState(profiles.current ? profiles.list[profiles.current].state : null);
@@ -188,17 +199,118 @@ async function restoreAutoBackup(i) {
     persistProfiles(); closeSheet(); refreshAll(); showTab('home');
     toast('Copia restaurada');
 }
+// =====================================================================
+//  COPIAS SEMANALES FUERA DE localStorage (IndexedDB, 3.35). Es otro almacén del navegador: si localStorage
+//  se borra, se llena o se estropea, aquí siguen las 8 últimas semanas, la última copia del día y una copia
+//  al estrenar cada versión. Todo se queda en el dispositivo; «Borrar todos los datos» las borra también.
+// =====================================================================
+const IDB_COPIAS = 'fitdl_copias', IDB_ALMACEN = 'copias', SEMANAS_GUARDADAS = 8, VERSIONES_GUARDADAS = 3;
+function idbAbrir() {
+    return new Promise((ok, ko) => {
+        if (typeof indexedDB === 'undefined') return ko(new Error('sin IndexedDB')); // i18n-ignore (error interno)
+        const q = indexedDB.open(IDB_COPIAS, 1);
+        q.onupgradeneeded = () => q.result.createObjectStore(IDB_ALMACEN);
+        q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); q.onblocked = () => ko(new Error('bloqueada'));
+    });
+}
+// Una transacción: o se guarda todo o nada (si se corta a medias, lo anterior sigue intacto)
+async function idbHacer(modo, fn) {
+    const db = await idbAbrir();
+    try {
+        return await new Promise((ok, ko) => {
+            const tx = db.transaction(IDB_ALMACEN, modo), st = tx.objectStore(IDB_ALMACEN);
+            let res; const q = fn(st); if (q) q.onsuccess = () => { res = q.result; };
+            tx.oncomplete = () => ok(res); tx.onerror = () => ko(tx.error); tx.onabort = () => ko(tx.error || new Error('cancelada'));
+        });
+    } finally { db.close(); }
+}
+// Semana ISO (lunes a domingo), p. ej. 2026-W51: no se duplica con el cambio de hora
+function semanaISO(d = new Date()) {
+    const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+    const ini = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    return t.getUTCFullYear() + '-W' + String(Math.ceil(((t - ini) / 864e5 + 1) / 7)).padStart(2, '0');
+}
+async function copiaSemanal() {
+    try {
+        if (!profiles || !profiles.list || !Object.keys(profiles.list).length) return;
+        const reg = { t: new Date().toISOString(), n: Object.keys(profiles.list).length, v: APP_VERSION, data: JSON.stringify(profiles) };
+        const todas = await idbHacer('readonly', st => st.getAll()) || [];
+        const claves = await idbHacer('readonly', st => st.getAllKeys()) || [];
+        const tiene = k => claves.includes(k);
+        const sem = 'w-' + semanaISO(), ver = 'v-' + APP_VERSION;
+        // Las más antiguas salen cuando ya hay de sobra (por fecha de la copia)
+        const viejas = pref => claves.map((k, i) => ({ k, t: (todas[i] || {}).t || '' })).filter(x => String(x.k).startsWith(pref)).sort((a, b) => b.t.localeCompare(a.t));
+        const sobranW = viejas('w-').slice(tiene(sem) ? SEMANAS_GUARDADAS : SEMANAS_GUARDADAS - 1).map(x => x.k);
+        const sobranV = viejas('v-').slice(tiene(ver) ? VERSIONES_GUARDADAS : VERSIONES_GUARDADAS - 1).map(x => x.k);
+        await idbHacer('readwrite', st => {
+            st.put(reg, 'ultimo');
+            if (!tiene(sem)) st.put(reg, sem);
+            if (!tiene(ver)) st.put(reg, ver);
+            [...sobranW, ...sobranV].forEach(k => st.delete(k));
+        });
+    } catch (e) {
+        // Sin espacio: se quita la mitad del historial y se guarda al menos la última copia
+        if (e && e.name === 'QuotaExceededError') { try { await idbHacer('readwrite', st => st.put({ t: new Date().toISOString(), n: Object.keys(profiles.list).length, v: APP_VERSION, data: JSON.stringify(profiles) }, 'ultimo')); } catch (e2) { } }
+        logErr('Copia semanal: ' + ((e && e.message) || e)); // i18n-ignore (registro interno)
+    }
+}
+async function copiasGuardadas() {
+    try {
+        const todas = await idbHacer('readonly', st => st.getAll()) || [];
+        const claves = await idbHacer('readonly', st => st.getAllKeys()) || [];
+        return claves.map((k, i) => ({ k: String(k), ...(todas[i] || {}) })).filter(x => x.data && x.t).sort((a, b) => b.t.localeCompare(a.t));
+    } catch (e) { return []; }
+}
+async function restaurarSemanal(k) {
+    const b = (await copiasGuardadas()).find(x => x.k === k); if (!b) return;
+    if (!(await askConfirm(tr('¿Volver a como estaba todo el {d}? Lo que hayas apuntado después se perderá (antes guardamos una copia de cómo está ahora).', { d: new Date(b.t).toLocaleDateString(locale(), { day: 'numeric', month: 'long' }) }), 'Restaurar'))) return;
+    let p; try { p = JSON.parse(b.data); } catch (e) { toast('Esa copia está dañada'); return; }
+    if (!p || !p.list || typeof p.list !== 'object') { toast('Esa copia está dañada'); return; }
+    if (profiles && profiles.list && Object.keys(profiles.list).length) { save(); autoBackup(true); }
+    usarCopia(p);
+}
+// Al abrir: si este navegador ha perdido los perfiles (localStorage vacío) pero la copia de IndexedDB sigue, se ofrece recuperarla
+async function rescatarDeCopias() {
+    if (profiles && profiles.list && Object.keys(profiles.list).length) return false;
+    const L = await copiasGuardadas(); const b = L[0];
+    if (!b) return false;
+    let p; try { p = JSON.parse(b.data); } catch (e) { return false; }
+    if (!p || !p.list || !Object.keys(p.list).length) return false;
+    const d = new Date(b.t).toLocaleDateString(locale(), { day: 'numeric', month: 'long' });
+    if (!(await askConfirm(tr('Hemos encontrado una copia de tus datos del {d} guardada en este dispositivo. ¿Recuperarla?', { d }), 'Recuperar'))) return false;
+    usarCopia(p); return true;
+}
 // Cuándo se guardó la última copia en archivo en este dispositivo (null = nunca): para el aviso de «Hoy» y el menú
 const LAST_EXPORT_KEY = 'nutridl_lastexport';
 function backupAgeDays() {
     let d = null; try { d = localStorage.getItem(LAST_EXPORT_KEY); } catch (e) { }
     return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? Math.max(0, Math.round((new Date(todayISO() + 'T12:00:00') - new Date(d + 'T12:00:00')) / 864e5)) : null;
 }
+function copiaArchivo() {
+    save();
+    const data = { app: 'fitdl', v: 1, exported: new Date().toISOString(), profiles };
+    return new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+}
+// Enviar la copia con el menú de compartir del móvil (Drive, correo, WhatsApp…). Si el navegador no puede, se descarga.
+async function shareProfiles() {
+    closeProfileMenu();
+    const name = `fitdl-copia-${todayISO()}.json`;
+    let file = null; try { file = new File([copiaArchivo()], name, { type: 'application/json' }); } catch (e) { }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+            await navigator.share({ files: [file], title: 'FitDL' });
+            try { localStorage.setItem(LAST_EXPORT_KEY, todayISO()); } catch (e) { }
+            toast('Copia enviada: guárdala para recuperar tus perfiles');
+            return;
+        } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    exportProfiles();
+}
 function exportProfiles() {
     closeProfileMenu(); save();
     try { localStorage.setItem(LAST_EXPORT_KEY, todayISO()); } catch (e) { }
-    const data = { app: 'fitdl', v: 1, exported: new Date().toISOString(), profiles };
-    const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+    const blob = copiaArchivo();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = `fitdl-copia-${todayISO()}.json`;
     document.body.appendChild(a); a.click(); a.remove();
