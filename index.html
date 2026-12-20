@@ -37,7 +37,7 @@
     <link rel="manifest" href="manifest.webmanifest">
     <!-- Los productos de marca (más de 4.000) se cargan cuando la app ya está en pantalla (o antes, si abres el buscador):
          así la primera pantalla aparece mucho antes y no falta ningún alimento. -->
-    <meta name="fitdl-marcas" content="js/data/foods-marcas.js?v=67574273b4">
+    <meta name="fitdl-marcas" content="js/data/foods-marcas.js?v=f3872d87e0">
     <link rel="preload" href="fonts/newsreader-600.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/plus-jakarta-sans-400.woff2" as="font" type="font/woff2" crossorigin>
     <!-- Rendimiento: estas dos también se usan en la primera pantalla (títulos en negrita e iconos del menú).
@@ -47,7 +47,7 @@
     <style id="fonts-inline">@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/plus-jakarta-sans-400.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/plus-jakarta-sans-500.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/plus-jakarta-sans-600.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/plus-jakarta-sans-700.woff2) format('woff2')}@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/plus-jakarta-sans-800.woff2) format('woff2')}@font-face{font-family:'Newsreader';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/newsreader-500.woff2) format('woff2')}@font-face{font-family:'Newsreader';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/newsreader-600.woff2) format('woff2')}</style>
     <link rel="stylesheet" href="css/icons.css?v=8429318552">
     <link rel="stylesheet" href="css/tailwind.css?v=6d7a985ed8">
-    <link rel="stylesheet" href="css/app.css?v=0c26d52814">
+    <link rel="stylesheet" href="css/app.css?v=f74f99ebb6">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -712,29 +712,34 @@
          2. Te dará una etiqueta <script> con un token. Pégala justo debajo de este comentario, sin quitar nada más.
          Cloudflare Web Analytics es gratis y NO usa cookies ni guarda datos personales; aun así, al activarla
          hay que mencionarla en privacidad.html / privacy.html. -->
-    <script src="js/data/lang-en.js?v=0610432674" defer></script>
-    <script src="js/data/foods-en.js?v=ab6b8f2378" defer></script>
-    <script src="js/i18n.js?v=8cdc7722b0" defer></script>
-    <script src="js/core.js?v=cae40e3018" defer></script>
-    <script src="js/data/foods.js?v=1288ad7ec1" defer></script>
-    <script src="js/data/exercises.js?v=8aba556415" defer></script>
-    <script src="js/calc.js?v=3387da0794" defer></script>
-    <script src="js/analytics.js?v=2f8db68c17" defer></script>
-    <script src="js/progress.js?v=7b67eb5760" defer></script>
-    <script src="js/engine.js?v=3220d55f17" defer></script>
-    <script src="js/parser.js?v=818f8bae35" defer></script>
-    <script src="js/insights.js?v=6ecdf7ce98" defer></script>
-    <script src="js/pdf.js?v=eab8c4bd48" defer></script>
-    <script src="js/wizard.js?v=c18bc1fa04" defer></script>
-    <script src="js/gym.js?v=a0a361ba2f" defer></script>
-    <script src="js/barras.js?v=88d738685d" defer></script>
-    <script src="js/diary.js?v=90be1dea01" defer></script>
-    <script src="js/profiles.js?v=331694a289" defer></script>
-    <script src="js/dashboard.js?v=e370b37ae2" defer></script>
-    <script src="js/kitchen.js?v=644f1b0028" defer></script>
-    <script src="js/coach.js?v=39e9755583" defer></script>
-    <script src="js/plans.js?v=309e261210" defer></script>
-    <script src="js/app.js?v=0b04fee462" defer></script>
-    <script src="js/main.js?v=fde80974e5" defer></script>
+    <!-- Arranque en dos tiempos: primero se pinta la portada (ya está en este HTML) y justo después js/arranque.js
+         carga este código, en este mismo orden. Va como lista de datos para que no frene el primer pintado. -->
+    <script type="application/json" id="app-js">[
+        "js/data/lang-en.js?v=399c3b890f",
+        "js/data/foods-en.js?v=ab6b8f2378",
+        "js/i18n.js?v=04f72fd059",
+        "js/core.js?v=d2da4264e6",
+        "js/data/foods.js?v=1288ad7ec1",
+        "js/data/exercises.js?v=8aba556415",
+        "js/calc.js?v=3387da0794",
+        "js/analytics.js?v=2f8db68c17",
+        "js/progress.js?v=7b67eb5760",
+        "js/engine.js?v=3220d55f17",
+        "js/parser.js?v=818f8bae35",
+        "js/insights.js?v=6ecdf7ce98",
+        "js/pdf.js?v=eab8c4bd48",
+        "js/wizard.js?v=c18bc1fa04",
+        "js/gym.js?v=a0a361ba2f",
+        "js/barras.js?v=88d738685d",
+        "js/diary.js?v=90be1dea01",
+        "js/profiles.js?v=331694a289",
+        "js/dashboard.js?v=e370b37ae2",
+        "js/kitchen.js?v=644f1b0028",
+        "js/coach.js?v=39e9755583",
+        "js/plans.js?v=309e261210",
+        "js/app.js?v=0b04fee462",
+        "js/main.js?v=80b967b0c7"
+    ]</script>
+    <script src="js/arranque.js?v=5e77818116" defer></script>
 </body>
 </html>

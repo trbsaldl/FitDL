@@ -451,6 +451,12 @@ h1 { line-height: 1.06; }
 .nd-pro-badge { font-family: 'Plus Jakarta Sans', sans-serif; padding: .15rem .4rem; border-radius: .3rem; background: transparent; border: 1px solid rgba(220, 193, 156, .45); color: var(--nd-sand); font-size: 10px; font-weight: 700; letter-spacing: .08em; line-height: 1.2; }
 /* Primera carga: el contenido se pinta tal cual, sin aparecer con transición (la animación queda para los cambios de pestaña) */
 html:not(.nd-ready) [data-panel]:not(.hidden) { animation: none; }
+/* Con perfil guardado (js/arranque.js), la bienvenida no aparece mientras entra el código; init() quita la marca */
+html.con-perfil #landing { display: none; }
+/* La textura del fondo y el desenfoque de la cabecera y de la barra de abajo entran un instante después del primer pintado
+   (cuando la app está lista): son lo que más cuesta dibujar y retrasaban la primera imagen. Se ven igual. */
+html:not(.nd-ready) body::before { display: none; }
+html:not(.nd-ready) body > header, html:not(.nd-ready) #sticky-cta { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 
 /* =====================================================================
    3.6 · Gym: dropsets y cronómetro del entreno

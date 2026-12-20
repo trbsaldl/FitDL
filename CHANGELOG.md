@@ -1,5 +1,16 @@
 # Cambios de FitDL
 
+## 3.36.0 · 20 de diciembre de 2026
+
+**Arranque más rápido en el móvil (Lighthouse móvil en local: 82-85 → 90-99)**
+
+- La portada se pinta antes de cargar el código: el código de la app se pide justo después del primer pintado (`js/arranque.js`, lista `id="app-js"` en index.html), se descarga a la vez y se ejecuta de uno en uno y en el mismo orden. El texto principal aparece en ~1,9 s en vez de ~4,2 s (simulación de móvil de Lighthouse).
+- Con un perfil guardado, la bienvenida ya no asoma mientras carga la app.
+- En español ya no se descarga el diccionario inglés (173 KB): se pide solo al cambiar a inglés.
+- La textura del fondo y el desenfoque de la cabecera entran un instante después del primer pintado (se ven igual; eran lo que más costaba dibujar).
+- El traductor solo reescribe los textos que cambian, y los 4.005 productos de marca se leen como datos (JSON) en vez de como código.
+- Copias en un solo archivo («appdura»): siguen llevando todo dentro. Pruebas nuevas: `tests/arranque-3351.test.js`.
+
 ## 3.35.0 · 20 de diciembre de 2026
 
 **Gym más listo, copias semanales que no se pierden, icono nuevo y mejor SEO**

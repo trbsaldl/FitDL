@@ -93,7 +93,10 @@ function init() {
     // Idioma: se aplica a los textos fijos antes de pintar nada
     document.documentElement.lang = LANG;
     applyStaticI18n();
+    // Si la app arranca en inglés sin el diccionario (no debería), se carga y se vuelve a pintar todo
+    if (LANG === 'en' && typeof LANG_EN === 'undefined') cargarIngles(() => { applyStaticI18n(); refreshAll(); });
     showTab(profiles.current ? (TABS.includes(state.tab) ? state.tab : 'home') : 'home', false);
+    document.documentElement.classList.remove('con-perfil'); // ya manda showTab (js/arranque.js la puso para no enseñar la bienvenida)
     // Accesos directos del icono de la app (mantener pulsado): ?accion=comida / gym / voz / coach
     const accion = new URLSearchParams(location.search).get('accion');
     if (accion === 'comida') { showTab('food'); openFoodSheet(); }
@@ -121,7 +124,11 @@ function init() {
     renderInstall();
     track('visit'); renderLocks();
     // Copia automática del día y petición al navegador para que NO borre los datos de la app por falta de espacio
-    requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('nd-ready')));
+    // nd-ready: activa las transiciones, la textura del fondo y el desenfoque de la cabecera (css/app.css).
+    // Plan B por si el navegador no llega a dibujar fotogramas (pestaña oculta): a los 1,5 s se pone igual.
+    const listo = () => document.documentElement.classList.add('nd-ready');
+    requestAnimationFrame(() => requestAnimationFrame(listo));
+    setTimeout(listo, 1500);
     setTimeout(() => { autoBackup(); rescatarDeCopias().then(() => copiaSemanal()).catch(() => { }); }, 1500);
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => { }); } catch (e) { }
 }

@@ -39,9 +39,8 @@ const rows = M.map(m => {
     return JSON.stringify([id, label, m.brand, m.kcal, m.p, m.c, m.f, m.fib, serv, m.em, m.ml, m.raw, m.off, sug]);
 });
 const block = `// <marcas> (lo genera tools/marcas/off_embed.js · datos: Open Food Facts, licencia ODbL · ${new Date().toISOString().slice(0, 10)})
-const BRAND_FOODS = [
-    ${rows.join(',\n    ')}
-];
+// JSON.parse en vez de una lista escrita en JavaScript: el navegador lo lee bastante más rápido (menos tiempo con la app bloqueada al abrir)
+const BRAND_FOODS = JSON.parse(${JSON.stringify('[' + rows.join(',') + ']')});
 BRAND_FOODS.forEach(([id, name, brand, kcal, p, c, f, fib, serv, em, ml, raw, off, sug]) => {
     const role = p * 4 >= Math.max(c * 4, f * 9) ? 'protein' : f * 9 > c * 4 ? 'fat' : 'carb';
     FOODS.push({ id, name, brand, cat: 'marca', role, meals: 'BSLD', p, f, c, fib, kcal, min: 0, max: 0, flags: '', diaryOnly: 1, serv, em, ...(ml ? { ml: 1 } : {}), ...(raw ? { raw: 1 } : {}), off, ...(sug != null ? { sug } : {}) });

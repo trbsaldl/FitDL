@@ -16,6 +16,12 @@ let h = read('index.html');
 h = h.replace(/(<meta http-equiv="Content-Security-Policy" content="[^"]*?script-src 'self')/, "$1 'unsafe-inline'");
 h = h.replace(/[ \t]*<link rel="manifest"[^>]*>\n/, '');
 h = h.replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, href) => `<style>${inlineUrls(read(href), path.dirname(href))}</style>`);
+// El código de la app viene en una lista (id="app-js") que carga js/arranque.js: en la copia va dentro del HTML,
+// en el mismo orden y en el sitio de arranque.js (que ya no hace falta)
+let appJs = [];
+h = h.replace(/[ \t]*<script type="application\/json" id="app-js">([\s\S]*?)<\/script>\n/, (m, body) => { appJs = JSON.parse(body); return ''; });
+if (!appJs.length) { console.log('No encuentro la lista de scripts (id="app-js") en index.html'); process.exit(1); }
+h = h.replace(/[ \t]*<script src="js\/arranque\.js[^"]*" defer><\/script>\n/, () => appJs.map(src => `<script>\n${read(src).replace(/<\/script/gi, '<\\/script')}\n</script>\n`).join(''));
 h = h.replace(/[ \t]*<link rel="preload"[^>]*>\n/g, ''); // las fuentes ya van dentro del CSS
 h = h.replace(/<script src="([^"]+)"(?: defer)?><\/script>/g, (m, src) => `<script>\n${read(src).replace(/<\/script/gi, '<\\/script')}\n</script>`);
 // La base de marcas se carga desde JavaScript (meta fitdl-marcas): en la copia va dentro, como un script más,

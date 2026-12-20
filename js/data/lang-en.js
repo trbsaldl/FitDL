@@ -15,6 +15,7 @@ const LANG_EN = {
 
     // --- Settings menu ---
     'Idioma': 'Language',
+    'Sin conexión: no se pudo cargar el idioma': 'Offline: the language could not be loaded',
     'Idioma cambiado': 'Language changed',
     'Editar mis datos': 'Edit my details',
     'Añadir otra persona': 'Add another person',

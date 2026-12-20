@@ -66,19 +66,34 @@ const dowShort = () => Array.from({ length: 7 }, (_, i) => {
 // Textos fijos del HTML: data-t (contenido), data-t-ph (placeholder), data-t-al (aria-label), data-t-ti (title)
 function applyStaticI18n(root) {
     const r = root || document;
-    r.querySelectorAll('[data-t]').forEach(el => { const k = el.getAttribute('data-t'); if (k) el.textContent = tr(k); });
+    // Solo se toca lo que cambia: en español el HTML ya trae el texto. Reescribirlo igual obligaba al navegador a
+    // volver a pintar la portada después de cargar todo el JavaScript (el texto principal tardaba ~1 s más en contar como pintado).
+    r.querySelectorAll('[data-t]').forEach(el => { const k = el.getAttribute('data-t'); if (!k) return; const v = tr(k); if (el.textContent !== v) el.textContent = v; });
     [['data-t-ph', 'placeholder'], ['data-t-al', 'aria-label'], ['data-t-ti', 'title'], ['data-t-co', 'content'], ['data-t-alt', 'alt']].forEach(([a, p]) => {
-        r.querySelectorAll('[' + a + ']').forEach(el => { const k = el.getAttribute(a); if (k) el.setAttribute(p, tr(k)); });
+        r.querySelectorAll('[' + a + ']').forEach(el => { const k = el.getAttribute(a); if (!k) return; const v = tr(k); if (el.getAttribute(p) !== v) el.setAttribute(p, v); });
     });
     // Enlaces con una página propia en inglés (privacidad, términos): data-t-hr guarda la dirección inglesa
     r.querySelectorAll('[data-t-hr]').forEach(el => {
         if (!el.dataset.hrEs) el.dataset.hrEs = el.getAttribute('href') || '';
-        el.setAttribute('href', LANG === 'en' ? el.getAttribute('data-t-hr') : el.dataset.hrEs);
+        const h = LANG === 'en' ? el.getAttribute('data-t-hr') : el.dataset.hrEs; if (el.getAttribute('href') !== h) el.setAttribute('href', h);
     });
 }
 
+// El diccionario inglés (173 KB) solo se descarga si hace falta: js/arranque.js no lo carga con la app en español
+function cargarIngles(cb) {
+    if (typeof LANG_EN !== 'undefined' || typeof document === 'undefined') { cb(); return; }
+    let src = '';
+    try { src = JSON.parse(document.getElementById('app-js').textContent).find(x => /lang-en\.js/.test(x)) || ''; } catch (e) { }
+    if (!src) { cb(); return; }
+    const sc = document.createElement('script');
+    sc.src = src;
+    sc.onload = cb;
+    sc.onerror = () => { if (typeof toast === 'function') toast(tr('Sin conexión: no se pudo cargar el idioma')); };
+    document.head.appendChild(sc);
+}
 function setLang(l) {
     if (!LANGS[l] || l === LANG) return;
+    if (l === 'en' && typeof LANG_EN === 'undefined') { cargarIngles(() => { if (typeof LANG_EN !== 'undefined') setLang(l); }); return; }
     LANG = l;
     try { localStorage.setItem(LANG_KEY, l); } catch (e) { }
     document.documentElement.lang = l;
