@@ -61,7 +61,150 @@ Con dominio propio (por ejemplo `nutridl.es`) sería `nutridl.es/.well-known/ass
 4. Pídeles que la usen y que te digan qué echan en falta: es tu primera validación real.
 5. Pasados los 14 días: Panel → **Solicitar acceso a producción** → responde el cuestionario → publica.
 
-## Textos de la ficha (copiar y pegar)
+## Textos de la ficha · 3.35 (copiar y pegar)
+Preparados el 20-12-2026 con la propuesta de Gemini (SEO/ASO), revisada con los datos reales de la app: 5.150 alimentos, 938 de Hacendado, 59 arepas, 133 ejercicios. Todas las cifras están comprobadas en el código; no hay reseñas, descargas ni rankings inventados.
+
+**Reglas de Google Play que cumplen:** el nombre no lleva «gratis», «mejor», «n.º 1» ni emojis (Google no los permite en el nombre ni en el icono); no se nombra a otras apps; nada de MAYÚSCULAS para gritar en la descripción breve.
+
+**Dos fichas:** Play deja poner textos distintos por idioma. *Español (España)* para España y *Español (Latinoamérica)* para Colombia y el resto; así cada país ve primero lo suyo.
+
+| Campo | Límite | España (es-ES) | Latinoamérica (es-419) |
+|---|---|---|---|
+| Nombre | 30 | 29 | 29 |
+| Descripción breve | 80 | 77 | 75 |
+| Descripción completa | 4.000 | 2493 | 2476 |
+
+### Español (España) · es-ES
+**Nombre:** FitDL: Calorías, Macros y Gym
+
+**Descripción breve:** Cuenta calorías y macros con escáner. Gym incluido, sin anuncios ni registro.
+
+**Descripción completa:**
+```
+FitDL te dice cuántas calorías y cuánta proteína necesitas para bajar de peso, ganar músculo o mantenerte, qué comer ahora y cómo vas. Sin crear cuenta y sin anuncios.
+
+LO BÁSICO ES GRATIS, Y SEGUIRÁ SIÉNDOLO
+El escáner, las macros, el diario, el Coach básico, el progreso y el gym son gratis. Lo que hoy es gratis no pasará a ser de pago.
+• Escáner de código de barras
+• Calorías, proteína, hidratos, grasas, fibra y azúcares
+• Apunta todas las comidas que quieras, sin límite
+• Sin anuncios
+
+5.150 ALIMENTOS REVISADOS
+• Más de 900 productos Hacendado y marcas de Carrefour, Lidl, Aldi, Dia, Eroski, Consum, Alcampo y más
+• Comida de Colombia: arepas, buñuelos, kumis, panela, arequipe y más
+• Alimentos crudos y cocinados con valores oficiales (USDA)
+• Cada producto se revisa: sus calorías tienen que cuadrar con la etiqueta
+• ¿No está? Escanéalo: se busca en Open Food Facts, la base mundial de productos
+
+TU PLAN EN 2 MINUTOS
+• Calorías y macros según tu objetivo: perder grasa, recomposición, ganar músculo o mantenerte
+• ¿Tu entrenador te dio las macros? Ponlas a mano y las calorías salen solas
+• Te explicamos de dónde sale cada número
+
+UN COACH QUE TE RESPONDE
+• «¿Qué ceno con 600 kcal?»: te propone platos con tu proteína
+• Apunta escribiendo, como si hablaras con alguien
+• Qué pedir al comer fuera
+
+GYM QUE TE HACE PROGRESAR
+• Elige tus días y tus ejercicios entre 133, con buscador
+• Apunta series, peso, repeticiones, calentamientos, dropsets y superseries
+• Cada día te propone el objetivo: una repetición más o subir peso, y una descarga si te estancas
+• Series por músculo en la semana, récords y 1RM estimado
+• Temporizador de descanso y cronómetro
+
+PROGRESO QUE SE ENTIENDE
+• Peso medio con tendencia real (la báscula engaña, la media no)
+• Racha, logros y medidas corporales
+
+TUS DATOS, A SALVO Y EN TU MÓVIL
+• Sin cuentas ni contraseñas: todo se queda en tu dispositivo
+• Copias automáticas diarias y semanales, y aviso para guardar una copia fuera del móvil
+• Envía tu copia a Drive o por correo, o exporta tu plan en PDF
+• En español e inglés
+
+FUNCIONES PRO (pruébalas 7 días gratis, sin tarjeta)
+• Registro por voz y foto del plato
+• Mi nevera: qué cocinar con lo que tienes
+• Menú del día con gramos exactos y lista de la compra
+• Análisis avanzado
+
+FitDL es una herramienta educativa y orientativa: no sustituye el consejo de un médico o dietista-nutricionista. No está indicada para embarazo, lactancia, menores de 18 años ni trastornos de la conducta alimentaria.
+```
+
+### Español (Latinoamérica) · es-419
+**Nombre:** FitDL: Calorías, Macros y Gym
+
+**Descripción breve:** Cuenta calorías y macros con escáner. Arepas, buñuelos y gym, sin anuncios.
+
+**Descripción completa:**
+```
+FitDL te dice cuántas calorías y cuánta proteína necesitas para bajar de peso, ganar músculo o mantenerte, qué comer ahora y cómo vas. Sin crear cuenta y sin anuncios.
+
+LO BÁSICO ES GRATIS, Y SEGUIRÁ SIÉNDOLO
+El escáner, las macros, el diario, el Coach básico, el progreso y el gym son gratis. Lo que hoy es gratis no pasará a ser de pago.
+• Escáner de código de barras
+• Calorías, proteína, hidratos, grasas, fibra y azúcares
+• Apunta todas las comidas que quieras, sin límite
+• Sin anuncios
+
+5.150 ALIMENTOS REVISADOS
+• Comida de Colombia: más de 50 arepas, buñuelos, kumis, panela, arequipe, avena Alpina y más
+• Productos de supermercado de España y Latinoamérica
+• Alimentos crudos y cocinados con valores oficiales (USDA)
+• Cada producto se revisa: sus calorías tienen que cuadrar con la etiqueta
+• ¿No está? Escanéalo: se busca en Open Food Facts, la base mundial de productos
+
+TU PLAN EN 2 MINUTOS
+• Calorías y macros según tu objetivo: perder grasa, recomposición, ganar músculo o mantenerte
+• ¿Tu entrenador te dio las macros? Ponlas a mano y las calorías salen solas
+• Te explicamos de dónde sale cada número
+
+UN COACH QUE TE RESPONDE
+• «¿Qué ceno con 600 kcal?»: te propone platos con tu proteína
+• Apunta escribiendo, como si hablaras con alguien
+• Qué pedir cuando comes por fuera
+
+GYM QUE TE HACE PROGRESAR
+• Elige tus días y tus ejercicios entre 133, con buscador
+• Apunta series, peso, repeticiones, calentamientos, dropsets y superseries
+• Cada día te propone el objetivo: una repetición más o subir peso, y una descarga si te estancas
+• Series por músculo en la semana, récords y 1RM estimado
+• Temporizador de descanso y cronómetro
+
+PROGRESO QUE SE ENTIENDE
+• Peso medio con tendencia real (la báscula engaña, la media no)
+• Racha, logros y medidas corporales
+
+TUS DATOS, A SALVO Y EN TU MÓVIL
+• Sin cuentas ni contraseñas: todo se queda en tu dispositivo
+• Copias automáticas diarias y semanales, y aviso para guardar una copia fuera del móvil
+• Envía tu copia a Drive o por correo, o exporta tu plan en PDF
+• En español e inglés
+
+FUNCIONES PRO (pruébalas 7 días gratis, sin tarjeta)
+• Registro por voz y foto del plato
+• Mi nevera: qué cocinar con lo que tienes
+• Menú del día con gramos exactos y lista de la compra
+• Análisis avanzado
+
+FitDL es una herramienta educativa y orientativa: no sustituye el consejo de un médico o dietista-nutricionista. No está indicada para embarazo, lactancia, menores de 18 años ni trastornos de la conducta alimentaria.
+```
+
+### Palabras que la gente busca (dónde ya están)
+Play no tiene campo de palabras clave: las lee del nombre y las descripciones. Están en los textos de arriba sin repetirlas de más (repetirlas mucho lo castiga Google).
+- **Nombre:** calorías, macros, gym.
+- **Descripción breve:** contar calorías, macros, escáner, sin anuncios.
+- **Descripción completa:** contador de calorías, escáner de código de barras, bajar de peso, ganar músculo, proteína, Hacendado (es el nombre de los productos; la cadena no se nombra), arepas, rutina/gym, series, récords, copia de seguridad.
+- Sin comprobar: cuánto se busca cada palabra. Se puede mirar después en Play Console → Adquisición de usuarios, cuando la ficha lleve unas semanas publicada.
+
+### Gráficos
+- **Icono 512×512:** `icons/icon-512.png` (nuevo en 3.35: hoja + anillo de calorías). Google Play pone las esquinas redondeadas él solo.
+- **Imagen para compartir 1200×630:** `icons/og-fitdl.png` (para la web; para Play hace falta el gráfico de 1024×500 de abajo).
+- **Gráfico destacado 1024×500:** `tools/play/grafico-destacado.png` (rehecho el 20-12-2026 con el icono nuevo).
+
+## Textos anteriores (3.2x · cifras ya desactualizadas, se guardan por si acaso)
 **Nombre (29/30):** FitDL: Contador de Calorías
 
 **Descripción breve (73/80):** Cuenta calorías y macros gratis y sin anuncios. Escáner, gym y Hacendado.
