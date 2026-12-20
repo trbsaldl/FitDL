@@ -87,13 +87,13 @@ test('Navegador: los productos de marca cargan aparte y la app abre sin conexió
         const page = await ctx.newPage();
         // ?sw=1 activa el service worker también en localhost
         await page.goto(`http://localhost:${PORT}/?sw=1`, { waitUntil: 'load' });
-        await page.waitForFunction(() => FOODS.length > 4000, null, { timeout: 15000 }); // 143 KB de base + marcas cargadas después
+        await page.waitForFunction(() => typeof FOODS !== 'undefined' && FOODS.length > 4000, null, { timeout: 15000 }); // 143 KB de base + marcas cargadas después
         await page.evaluate(() => navigator.serviceWorker.ready);
         await page.reload({ waitUntil: 'load' }); // ya bajo el control del service worker
         await page.waitForTimeout(1500);
         await ctx.setOffline(true);
         await page.reload({ waitUntil: 'load' });
-        await page.waitForFunction(() => FOODS.length > 4000, null, { timeout: 15000 });
+        await page.waitForFunction(() => typeof FOODS !== 'undefined' && FOODS.length > 4000, null, { timeout: 15000 }); // desde 3.36 el código entra tras el primer pintado: hay que esperar a que exista
         const pestanas = await page.evaluate(() => new Set([...document.querySelectorAll('[data-tab]')].map(x => x.dataset.tab)).size);
         assert.ok(pestanas >= 6, 'Sin conexión la app no abre');
     } finally { await browser.close(); srv.kill(); }
