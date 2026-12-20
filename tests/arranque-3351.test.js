@@ -32,6 +32,7 @@ function arrancar({ idioma = null, navegador = 'es-ES', perfil = false, pintado 
     const store = { nutridl_lang: idioma, nutridl_profiles: perfil ? JSON.stringify({ current: 'a', list: { a: {} } }) : null };
     const ctx = {
         JSON, String, Array, setTimeout: fn => fn(), console,
+        window: { addEventListener: () => { } },
         localStorage: { getItem: k => store[k] ?? null },
         navigator: { language: navegador },
         performance: { getEntriesByName: () => (pintado ? [{}] : []) },
@@ -84,4 +85,15 @@ test('Copia en un solo archivo (tools/bundle.js): lleva todo el código dentro y
         assert.ok(h.includes('const LANG_EN = {'), 'la copia lleva el inglés');
         assert.ok(h.includes('function init()') && h.includes('const BRAND_FOODS = JSON.parse('), 'falta código en la copia');
     } finally { try { fs.unlinkSync(out); } catch (e) { } }
+});
+
+test('Ningún código de la app espera a «load» o «DOMContentLoaded» sin mirar si ya pasaron (el código entra después desde 3.36)', () => {
+    // Fallo real que encontró la prueba de navegador: sin esto no se registraba el modo sin conexión
+    for (const f of fs.readdirSync(path.join(root, 'js')).filter(x => x.endsWith('.js') && x !== 'arranque.js')) {
+        const src = fs.readFileSync(path.join(root, 'js', f), 'utf8');
+        for (const m of src.matchAll(/addEventListener\('(load|DOMContentLoaded)'/g)) {
+            const antes = src.slice(Math.max(0, m.index - 200), m.index);
+            assert.match(antes, /readyState/, `${f}: «${m[1]}» sin comprobar document.readyState`);
+        }
+    }
 });

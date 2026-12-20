@@ -9,6 +9,7 @@
 - En español ya no se descarga el diccionario inglés (173 KB): se pide solo al cambiar a inglés.
 - La textura del fondo y el desenfoque de la cabecera entran un instante después del primer pintado (se ven igual; eran lo que más costaba dibujar).
 - El traductor solo reescribe los textos que cambian, y los 4.005 productos de marca se leen como datos (JSON) en vez de como código.
+- Revisado con las pruebas de navegador: el modo sin conexión, la protección contra meter FitDL en otra web y el botón «Instalar» esperaban a eventos que ahora llegan antes que el código; ya no dependen de eso (y hay una prueba que lo vigila).
 - Copias en un solo archivo («appdura»): siguen llevando todo dentro. Pruebas nuevas: `tests/arranque-3351.test.js`.
 
 ## 3.35.0 · 20 de diciembre de 2026

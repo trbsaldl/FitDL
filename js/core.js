@@ -63,9 +63,11 @@ let calc = {};
 (function () {
     try {
         if (window.top === window.self) return;
-        document.addEventListener('DOMContentLoaded', () => {
+        // Desde 3.36 el código entra tras el primer pintado (js/arranque.js): DOMContentLoaded ya pasó, así que se hace al momento
+        const bloquear = () => {
             document.documentElement.innerHTML = '<body style="margin:0;background:#110f0d;color:#f5f5f4;font:16px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center"><div style="padding:24px"><p><strong>FitDL</strong> no se puede usar dentro de otra web.<br>FitDL can’t be used inside another website.</p><p><a href="https://trbsaldl.github.io/FitDL/" target="_blank" rel="noopener" style="color:#5eead4">Abrir FitDL</a></p></div></body>'; // i18n-ignore (pantalla de emergencia, en los dos idiomas)
-        });
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bloquear); else bloquear();
     } catch (e) { }
 })();
 // Los errores se guardan solo en este dispositivo (últimos 30) para el «Informe de errores»

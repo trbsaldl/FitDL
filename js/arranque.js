@@ -10,6 +10,8 @@
         const p = JSON.parse(localStorage.getItem('nutridl_profiles') || 'null');
         if (p && p.current && p.list && p.list[p.current]) document.documentElement.classList.add('con-perfil');
     } catch (e) { }
+    // El aviso «se puede instalar» del navegador puede llegar antes que el código de la app: se guarda para main.js
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.fitdlInstalar = e; }, { once: true });
     let srcs = [];
     try { srcs = JSON.parse(document.getElementById('app-js').textContent); } catch (e) { }
     // En español no hace falta el diccionario inglés (173 KB): se pide solo al cambiar de idioma (cargarIngles en i18n.js).

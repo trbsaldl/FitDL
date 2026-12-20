@@ -160,12 +160,12 @@ function bootRescue(err) {
 const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let installEvt = null;
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && (!/^(localhost|127\.)/.test(location.hostname) || new URLSearchParams(location.search).has('sw'))) {
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
-            // Al volver a la app (desde otra app o la pantalla de inicio) se busca versión nueva
-            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => { }); });
-        }).catch(e => logErr('Service worker: ' + e.message)); // i18n-ignore (registro interno)
-    });
+    const registrarSW = () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+        // Al volver a la app (desde otra app o la pantalla de inicio) se busca versión nueva
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => { }); });
+    }).catch(e => logErr('Service worker: ' + e.message)); // i18n-ignore (registro interno)
+    // Desde 3.36 este código entra tras el primer pintado (js/arranque.js): «load» suele haber pasado ya
+    if (document.readyState === 'complete') registrarSW(); else window.addEventListener('load', registrarSW, { once: true });
     // Cuando se instala una versión nueva con la app abierta, se recarga sola una vez (lo apuntado ya está guardado)
     const hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -176,6 +176,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http') && (!/^
     });
 }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; renderInstall(); });
+// Si el navegador avisó de que se puede instalar antes de que llegara este código, js/arranque.js lo guardó
+if (window.fitdlInstalar) { installEvt = window.fitdlInstalar; window.fitdlInstalar = null; }
 window.addEventListener('appinstalled', () => { installEvt = null; renderInstall(); track('installed'); toast('FitDL instalada en tu dispositivo'); });
 function renderInstall() {
     document.querySelectorAll('[data-install]').forEach(b => b.classList.toggle('hidden', isInstalled()));
