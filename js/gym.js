@@ -313,7 +313,7 @@ function gymExHtml(e, k) {
         </div>
         <div class="gset-grid${rirOn() ? ' gset-rir' : ''} text-[10px] font-bold uppercase text-neutral-500 px-1"><span class="text-center">${tr('Serie')}</span><span class="text-center">kg</span><span class="text-center">${tr('Reps')}</span>${rirOn() ? '<span class="text-center">RIR</span>' : ''}<span></span></div>
         ${e.s.map((s, i) => { const drop = s.t === 'drop', warm = s.t === 'warm', ld = (lp[i] && lp[i].drop) || []; return `<div class="gset-grid${rirOn() ? ' gset-rir' : ''} items-center">
-            <button type="button" ${ND.on(() => cicloSerie(k, i))} class="nd-settype ${drop ? 'is-drop' : ''} ${warm ? 'is-warm' : ''}" aria-pressed="${drop || warm}" aria-label="${drop ? tr('Serie {k}: dropset. Pulsa para cambiar a normal', { k: i + 1 }) : warm ? tr('Serie {k}: calentamiento. Pulsa para cambiar a dropset', { k: i + 1 }) : tr('Serie {k}: normal. Pulsa para cambiar a calentamiento', { k: i + 1 })}">${warm ? '○' : i + 1}${drop ? '<small>D</small>' : ''}</button>
+            <button type="button" ${ND.on(() => cicloSerie(k, i))} class="nd-settype ${drop ? 'is-drop' : ''} ${warm ? 'is-warm' : ''}" aria-pressed="${drop || warm}" aria-label="${drop ? tr('Serie {k}: dropset. Pulsa para cambiar a normal', { k: i + 1 }) : warm ? tr('Serie {k}: calentamiento. Pulsa para cambiar a dropset', { k: i + 1 }) : tr('Serie {k}: normal. Pulsa para cambiar a calentamiento', { k: i + 1 })}">${warm ? '○' : e.s.slice(0, i + 1).filter(x => x.t !== 'warm').length /* 3.37: los calentamientos no cuentan en el número */}${drop ? '<small>D</small>' : ''}</button>
             <input type="number" inputmode="decimal" step="0.5" min="0" value="${esc(String(s.kg))}" placeholder="${lp[i] && lp[i].kg ? lp[i].kg : 0}" ${ND.oninput(e => gymSet(k, i, 'kg', e.target.value))} class="w-full p-2.5 rounded-xl border border-neutral-800 bg-neutral-800 text-center font-bold" aria-label="${tr('Kilos serie {k}', { k: i + 1 })}">
             <input type="number" inputmode="numeric" min="0" value="${esc(String(s.r))}" placeholder="${lp[i] ? lp[i].reps : 0}" ${ND.oninput(e => gymSet(k, i, 'r', e.target.value))} class="w-full p-2.5 rounded-xl border border-neutral-800 bg-neutral-800 text-center font-bold" aria-label="${tr('Repeticiones serie {k}', { k: i + 1 })}">
             ${rirOn() ? `<input type="number" inputmode="numeric" min="0" max="10" value="${esc(String(s.rir == null ? '' : s.rir))}" placeholder="–" ${ND.oninput(e => gymRir(k, i, e.target.value))} class="w-full p-2.5 rounded-xl border border-neutral-800 bg-neutral-950 text-center text-sm font-bold" aria-label="${tr('RIR de la serie {k}', { k: i + 1 })}">` : ''}
@@ -325,6 +325,11 @@ function gymExHtml(e, k) {
             ${rirOn() ? '<span></span>' : ''}<button type="button" ${ND.on(() => removeDrop(k, i, j))} class="w-10 h-10 mx-auto rounded-lg text-neutral-600 hover:text-roseAccent-400" aria-label="${tr('Quitar bajada {j} de la serie {k}', { j: j + 2, k: i + 1 })}"><i class="fa-solid fa-xmark"></i></button>
         </div>`).join('') + `<button type="button" ${ND.on(() => addDrop(k, i))} class="nd-adddrop"><i class="fa-solid fa-plus"></i> ${tr('Bajada')}</button>` : ''}`; }).join('')}
         <button ${ND.on(() => addGymSet(k))} class="w-full py-2 rounded-xl bg-neutral-800 text-neutral-200 text-xs font-bold hover:bg-neutral-700"><i class="fa-solid fa-plus"></i> ${tr('Añadir serie')}</button>
+        <div class="nd-exbar">
+            <button type="button" ${ND.on(() => startRest(descansoDe(e), e.id))} aria-label="${tr('Empezar descanso de {t} para {n}', { t: fmtDur(descansoDe(e)), n: esc(exLabel(e)) })}"><i class="fa-solid fa-stopwatch"></i> ${fmtDur(descansoDe(e))}</button>
+            ${pesoTrabajo(e, obj) >= 10 && !e.s.some(s => s.t === 'warm') ? `<button type="button" ${ND.on(() => addCalentamiento(k))} aria-label="${tr('Añadir series de calentamiento a {n}', { n: esc(exLabel(e)) })}"><i class="fa-solid fa-fire"></i> ${tr('Calentamiento')}</button>` : ''}
+            ${conBarra(e) ? `<button type="button" ${ND.on(() => openDiscos(pesoTrabajo(e, obj)))} aria-label="${tr('Calcular discos para {n}', { n: esc(exLabel(e)) })}"><i class="fa-solid fa-circle-dot"></i> ${tr('Discos')}</button>` : ''}
+        </div>
         ${k === 0 ? '<p class="text-[11px] text-neutral-500">' + tr('Toca el número de una serie para marcarla como calentamiento (○) o dropset (↓). Los calentamientos no cuentan para tus récords.') + '</p>' : ''}
     </div>`;
 }
@@ -766,11 +771,13 @@ function setBeep(n) { myGym().beep = n; gymSave(); renderGymSettings(); if (n) p
 
 // Temporizador de descanso (opcional)
 let restT = null;
-function startRest(sec) {
+// exId (3.37): el descanso se lanza desde un ejercicio y, si lo alargas o acortas con ±15, ese ejercicio lo recuerda
+function startRest(sec, exId) {
     clearInterval(restT);
-    myGym().rest = sec; gymSave();
+    if (!exId) myGym().rest = sec;
+    gymSave();
     const end = Date.now() + sec * 1000, bar = $('rest-bar');
-    bar.dataset.end = end; bar.dataset.total = sec; bar.classList.remove('hidden');
+    bar.dataset.end = end; bar.dataset.total = sec; bar.dataset.ex = exId || ''; bar.classList.remove('hidden');
     const tick = () => {
         const left = Math.max(0, Math.round((+bar.dataset.end - Date.now()) / 1000));
         $('rest-time').textContent = fmtDur(left);
@@ -779,7 +786,92 @@ function startRest(sec) {
     };
     tick(); restT = setInterval(tick, 500);
 }
-function restAdd(d) { const bar = $('rest-bar'); if (bar.classList.contains('hidden')) return; bar.dataset.end = +bar.dataset.end + d * 1000; bar.dataset.total = Math.max(5, +bar.dataset.total + d); }
+function restAdd(d) {
+    const bar = $('rest-bar'); if (bar.classList.contains('hidden')) return;
+    bar.dataset.end = +bar.dataset.end + d * 1000; bar.dataset.total = Math.max(5, +bar.dataset.total + d);
+    // El ejercicio que lanzó el descanso se queda con el tiempo nuevo para la próxima vez (entre 30 s y 10 min)
+    const id = bar.dataset.ex;
+    if (id) { const g = myGym(); g.restEx = g.restEx || {}; g.restEx[id] = Math.max(30, Math.min(600, Math.round(+bar.dataset.total / 15) * 15)); gymSave(); }
+}
 function restStop() { clearInterval(restT); $('rest-bar').classList.add('hidden'); }
 const fmtDur = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
+// ---------- 3.37 · Herramientas de cada ejercicio: descanso propio, calentamiento y discos ----------
+// Descanso orientativo por tipo de ejercicio: los grandes con mucho peso piden más para rendir igual en la serie siguiente.
+// Si lo cambias con ±15 en la barra de descanso, ese ejercicio lo recuerda (g.restEx).
+function descansoDe(e) {
+    const g = myGym(), guardado = e && e.id && g.restEx && g.restEx[e.id];
+    if (guardado) return guardado;
+    const x = e && e.id ? getEx(e.id) : null;
+    if (!x) return g.rest || 90;
+    const [bajo] = rangoReps(e);
+    if (bajo >= 12) return 60;            // gemelos, laterales, core, antebrazo
+    if (x.type === 'iso') return 90;      // aislamiento
+    return conBarra(e) ? 150 : 120;       // multiarticulares (con barra, algo más)
+}
+// Ejercicios con barra olímpica (20 kg) en los que tiene sentido calcular discos
+const CON_BARRA = new Set(['sq_barra', 'rumano_barra', 'pm_conv', 'banca', 'militar', 'remo_barra', 'banca_incl_barra', 'banca_decl', 'banca_cerrado',
+    'remo_barra_supino', 'shrug_barra', 'remo_menton', 'press_militar_sent', 'sentadilla_frontal', 'peso_muerto_sumo', 'curl_barra']);
+const conBarra = e => !!e && (CON_BARRA.has(e.id) || (!getEx(e.id) && /\bbarra\b/i.test(e.name || '')));
+// Peso de trabajo de hoy: lo que hayas puesto en la primera serie efectiva, si no el objetivo de hoy, si no lo de la última vez
+function pesoTrabajo(e, obj) {
+    const puesta = (e.s || []).find(s => s.t !== 'warm' && num(s.kg) > 0);
+    if (puesta) return num(puesta.kg);
+    if (obj && obj.kg) return obj.kg;
+    const lp = efectivas(lastPerfOf(e)) || [];
+    return lp.length ? mejorSerie(lp).kg || 0 : 0;
+}
+// Series de calentamiento según el peso de trabajo (pauta habitual de fuerza: pocas repeticiones y subiendo,
+// para llegar caliente sin cansarte). Con barra se empieza con la barra vacía.
+function calentamientoPara(kg, barra) {
+    const pasos = barra && kg >= 40 ? [[0, 10], [0.5, 5], [0.7, 3], [0.85, 1]] : kg >= 30 ? [[0.5, 8], [0.75, 4]] : [[0.5, 8]];
+    const out = [];
+    pasos.forEach(([p, r]) => {
+        const w = p ? redondeaKg(kg * p) : 20;
+        if (w > 0 && w < kg && !out.some(x => x.kg === w)) out.push({ kg: w, r });
+    });
+    return out;
+}
+function addCalentamiento(k) {
+    const e = curDay().ex[k], kg = pesoTrabajo(e, objetivoHoy(e));
+    if (!kg) { toast(tr('Pon primero el peso de tus series')); return; }
+    if (e.s.some(s => s.t === 'warm')) { toast(tr('Este ejercicio ya tiene calentamiento')); return; }
+    const cal = calentamientoPara(kg, conBarra(e));
+    if (!cal.length) { toast(tr('Con este peso no hace falta calentamiento aparte')); return; }
+    // Si la única serie estaba vacía, se rellena con el peso de trabajo para que no se pierda
+    if (e.s.length === 1 && !num(e.s[0].kg) && !num(e.s[0].r)) e.s[0].kg = kg;
+    e.s.unshift(...cal.map(c => ({ kg: c.kg, r: c.r, t: 'warm' })));
+    save(); renderGym();
+    toast(tr('Añadidas {n} series de calentamiento (○): no cuentan para tus récords', { n: cal.length }));
+}
+// Calculadora de discos: qué poner en CADA lado de la barra para llegar a un peso
+const DISCOS = [25, 20, 15, 10, 5, 2.5, 1.25];
+function discosPara(total, barra) {
+    let lado = Math.round((total - barra) / 2 * 100) / 100;
+    if (!(lado > 0)) return { lado: [], real: barra };
+    const out = [];
+    DISCOS.forEach(d => { while (lado >= d - 1e-9) { out.push(d); lado = Math.round((lado - d) * 100) / 100; } });
+    return { lado: out, real: barra + out.reduce((a, d) => a + d, 0) * 2 };
+}
+function openDiscos(kg) {
+    const g = myGym(); if (!g.barKg) g.barKg = 20;
+    openSheet('<i class="fa-solid fa-circle-dot text-mint-400"></i> ' + tr('Discos para la barra'), `
+        <label class="block text-xs font-bold text-neutral-400 mb-1" for="disc-kg">${tr('Peso total (con la barra)')}</label>
+        <input id="disc-kg" type="number" inputmode="decimal" step="0.5" min="0" value="${kg ? esc(String(kg)) : ''}" ${ND.oninput(pintaDiscos)} class="w-full p-3 rounded-xl border border-neutral-800 bg-neutral-800 text-center text-xl font-extrabold">
+        <div class="mt-3 text-xs font-bold text-neutral-400">${tr('Barra')}</div>
+        <div class="grid grid-cols-3 gap-2 mt-1" role="group" aria-label="${tr('Peso de la barra')}">${[20, 15, 10].map(b => `<button type="button" ${ND.on(() => { myGym().barKg = b; gymSave(); openDiscos(num($('disc-kg').value)); })} aria-pressed="${g.barKg === b}" class="py-2.5 rounded-xl border text-sm font-extrabold ${g.barKg === b ? 'border-mint-500/60 bg-mint-500/10 text-mint-300' : 'border-neutral-800 text-neutral-300'}">${b} kg</button>`).join('')}</div>
+        <div id="disc-out" class="mt-4" aria-live="polite"></div>
+        <p class="mt-3 text-[11px] text-neutral-500">${tr('Discos de 25, 20, 15, 10, 5, 2,5 y 1,25 kg. Si tu gimnasio no tiene alguno, usa el siguiente más pequeño.')}</p>`);
+    pintaDiscos();
+}
+function pintaDiscos() {
+    const out = $('disc-out'); if (!out) return;
+    const kg = num($('disc-kg').value), barra = myGym().barKg || 20;
+    if (!kg) { out.innerHTML = ''; return; }
+    if (kg <= barra) { out.innerHTML = `<p class="text-sm text-neutral-300">${tr('Solo la barra ({k} kg).', { k: kgTxt(barra) })}</p>`; return; }
+    const r = discosPara(kg, barra);
+    const chip = d => `<span class="nd-disco" style="--h:${Math.round(28 + d * 1.6)}px">${kgTxt(d)}</span>`;
+    out.innerHTML = `<div class="text-xs font-bold text-neutral-400 mb-2">${tr('En cada lado')}</div>
+        <div class="flex flex-wrap items-end gap-1.5">${r.lado.map(chip).join('')}</div>
+        ${Math.abs(r.real - kg) > 0.01 ? `<p class="mt-3 text-xs font-bold text-amber-300">${tr('No sale exacto: lo más cercano es {k} kg.', { k: kgTxt(r.real) })}</p>` : `<p class="mt-3 text-xs text-ok-400 font-bold">${tr('Total: {k} kg', { k: kgTxt(r.real) })}</p>`}`;
+}

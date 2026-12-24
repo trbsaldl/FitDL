@@ -309,7 +309,10 @@ function renderDiary() {
     const entries = state.diary[diaryDate] || [];
     const yest = state.diary[shiftISO(diaryDate, -1)] || [];
     const showM = (state.prefs && state.prefs.meals === 5) || entries.some(e => e.slot === 'M');
-    $('diary-meals').innerHTML = DSLOTS.filter(([k]) => k !== 'M' || showM).map(([k, n, ic]) => {
+    // Día vacío y ayer con comidas: un toque lo copia todo (3.37)
+    const copyDay = !entries.length && yest.length
+        ? `<button type="button" ${ND.on(copyDayFromYesterday)} class="md:col-span-2 xl:col-span-3 w-full py-3 rounded-2xl border border-dashed border-neutral-700 text-sm font-bold text-neutral-300 hover:border-mint-500/50 hover:text-mint-300"><i class="fa-regular fa-copy"></i> ${tr('Copiar todo lo de ayer ({x})', { x: tp(yest.length, 'alimento', 'alimentos') })}</button>` : '';
+    $('diary-meals').innerHTML = copyDay + DSLOTS.filter(([k]) => k !== 'M' || showM).map(([k, n, ic]) => {
         const list = entries.filter(e => e.slot === k);
         const tot = list.reduce((a, e) => ({ kcal: a.kcal + (e.kcal || 0), p: a.p + (e.p || 0), f: a.f + (e.f || 0), c: a.c + (e.c || 0) }), { kcal: 0, p: 0, f: 0, c: 0 });
         const canCopy = !list.length && yest.some(e => e.slot === k);
@@ -335,7 +338,8 @@ function renderDiary() {
                     <span class="text-sm font-extrabold text-neutral-100 shrink-0">${fmt(e.kcal)}<span class="text-xs font-semibold text-neutral-500"> kcal</span></span>
                     <button type="button" ${ND.on(() => diaryDel(e.id))} class="w-8 h-8 shrink-0 rounded-lg text-neutral-500 hover:text-roseAccent-600 hover:bg-neutral-800" aria-label="${tr('Quitar {n}', { n: esc(e.name) })}"><i class="fa-solid fa-xmark"></i></button>
                 </div>`;
-            }).join('')}</div>` : ''}
+            }).join('')}
+                <button type="button" ${ND.on(() => copyMealToTomorrow(k))} class="w-full px-3.5 py-2.5 text-left text-xs font-bold text-neutral-400 hover:text-mint-300" aria-label="${tr('Copiar {x} al día siguiente', { x: tr(n).toLowerCase() })}"><i class="fa-solid fa-share"></i> ${tr('Copiar al día siguiente')}</button></div>` : ''}
         </div>`;
     }).join('');
 }
@@ -345,6 +349,23 @@ function entryAmount(e) {
     const unit = e.ml ? 'ml' : 'g';
     if (e.u && e.n) return `${fmt(e.n, e.n % 1 ? 1 : 0)} ${tr(e.n === 1 ? e.u : (e.up || e.u))} (${fmt(e.g)} ${unit})`;
     return `${fmt(e.g)} ${unit}`;
+}
+// Copiar todo lo de ayer (3.37): para quien come casi igual cada día
+function copyDayFromYesterday() {
+    const prev = state.diary[shiftISO(diaryDate, -1)] || [];
+    if (!prev.length || (state.diary[diaryDate] || []).length) return;
+    prev.forEach(e => { const { id, ...rest } = e; pushDiary(rest); });
+    save(); renderDiary(); renderDashboard(); track('food_logged'); checkDayMoments(); checkAchievements();
+    toast(tr('Copiado de ayer: {x}', { x: tp(prev.length, 'alimento', 'alimentos') }));
+}
+// Copiar una comida al día siguiente (3.37): para dejar preparado el táper o el desayuno de mañana
+function copyMealToTomorrow(slot) {
+    const list = (state.diary[diaryDate] || []).filter(e => e.slot === slot);
+    if (!list.length) return;
+    const dest = shiftISO(diaryDate, 1);
+    list.forEach(e => { const { id, ...rest } = e; pushDiary(rest, dest); });
+    save();
+    toast(tr('Copiado al día siguiente: {x}', { x: tp(list.length, 'alimento', 'alimentos') }));
 }
 function copyMealFromYesterday(slot) {
     const prev = (state.diary[shiftISO(diaryDate, -1)] || []).filter(e => e.slot === slot);
@@ -424,12 +445,13 @@ function foodFreq() {
     Object.values(state.diary).forEach(list => list.forEach(e => { if (e.fid) c[e.fid] = (c[e.fid] || 0) + 1; }));
     return c;
 }
-function recentFoods() {
-    const seen = new Set(), out = [];
+// slot (3.37): primero lo que sueles tomar en ESA comida (en el desayuno, tu café y tus tostadas), luego lo demás
+function recentFoods(slot) {
+    const seen = new Set(), deEsta = [], resto = [];
     Object.keys(state.diary).sort().reverse().forEach(d => (state.diary[d] || []).slice().reverse().forEach(e => {
-        if (e.fid && !seen.has(e.fid) && getFood(e.fid)) { seen.add(e.fid); out.push(getFood(e.fid)); }
+        if (e.fid && !seen.has(e.fid) && getFood(e.fid)) { seen.add(e.fid); (slot && e.slot === slot ? deEsta : resto).push(getFood(e.fid)); }
     }));
-    return out.slice(0, 40);
+    return deEsta.concat(resto).slice(0, 40);
 }
 // Raciones de un alimento: gramos siempre, y su unidad/ración habitual si la tiene
 function unitsOf(f) {
@@ -491,7 +513,7 @@ function fsRender() {
     let items, empty;
     const q = fs.q.trim();
     if (q) { items = searchFoods(q); empty = tr('No hay resultados para «{q}».', { q: esc(q) }); }
-    else if (fs.tab === 'recent') { items = recentFoods(); empty = tr('Aún no has apuntado nada. Busca arriba con la lupa.'); }
+    else if (fs.tab === 'recent') { items = recentFoods(fs.slot); empty = tr('Aún no has apuntado nada. Busca arriba con la lupa.'); }
     else if (fs.tab === 'freq') { const fr = foodFreq(); items = Object.keys(fr).sort((a, b) => fr[b] - fr[a]).map(getFood).filter(Boolean).slice(0, 40); empty = tr('Aquí saldrá lo que más apuntas.'); }
     else if (fs.tab === 'mine') { items = mine; empty = tr('Aún no has creado alimentos.'); }
     else { items = FOODS.filter(f => f.brand).concat(FOODS.filter(f => !f.brand)).slice(0, 80); empty = ''; }

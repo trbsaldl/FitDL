@@ -1,5 +1,16 @@
 # Cambios de FitDL
 
+## 3.37.0 · 24 de diciembre de 2026
+
+**Ideas de las mejores apps de calorías (MacroFactor) y de gym (Hevy), hechas a la manera de FitDL y gratis**
+
+- Gym · Calculadora de discos en los ejercicios con barra: qué poner en cada lado para llegar a un peso (barra de 20, 15 o 10 kg); si no sale exacto, dice el más cercano.
+- Gym · Calentamiento en un toque: series de calentamiento según tu peso de trabajo (con barra: barra vacía, 50 %, 70 % y 85 %), marcadas con ○ para que no cuenten en tus récords. Las series de trabajo se numeran desde 1 aunque haya calentamiento delante.
+- Gym · Descanso de cada ejercicio: botón con el tiempo orientativo (2:30 los grandes con barra, 2:00 otros multiarticulares, 1:30 aislamiento, 1:00 gemelos, laterales y core). Si lo alargas o acortas con ±15, ese ejercicio lo recuerda.
+- Diario · En «Recientes» sale primero lo que sueles tomar en ESA comida.
+- Diario · «Copiar todo lo de ayer» con un toque cuando el día está vacío, y «Copiar al día siguiente» debajo de cada comida.
+- Pruebas: `tests/mejoras-337.test.js` (6).
+
 ## 3.36.0 · 20 de diciembre de 2026
 
 **Arranque más rápido en el móvil (Lighthouse móvil en local: 82-85 → 90-99)**

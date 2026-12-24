@@ -470,6 +470,13 @@ html:not(.nd-ready) body > header, html:not(.nd-ready) #sticky-cta { -webkit-bac
 .nd-settype small { position: absolute; right: 2px; bottom: 1px; font-size: 8px; font-weight: 800; line-height: 1; }
 .nd-droprow { margin-top: -.15rem; }
 .nd-adddrop { display: block; width: calc(100% - 2.75rem); margin: 0 0 .25rem 2.75rem; padding: .35rem; border-radius: .6rem; border: 1px dashed rgba(245, 158, 11, .35); color: #fcd34d; font-size: .72rem; font-weight: 700; }
+/* 3.37 · Herramientas de cada ejercicio (descanso, calentamiento, discos): botones de 40 px, en fila y con salto de línea */
+.nd-exbar { display: flex; flex-wrap: wrap; gap: .4rem; }
+.nd-exbar > button { min-height: 2.5rem; padding: 0 .8rem; border-radius: .75rem; border: 1px solid #2c2620; background: transparent; color: #cfc5b8; font-size: .75rem; font-weight: 700; display: inline-flex; align-items: center; gap: .4rem; }
+.nd-exbar > button:hover { border-color: rgba(197, 154, 109, .45); color: #f2ede6; }
+.nd-exbar > button i { color: #c59a6d; }
+/* Calculadora de discos: cada disco más alto cuanto más pesa */
+.nd-disco { display: inline-grid; place-items: center; min-width: 2.6rem; height: var(--h, 36px); padding: 0 .45rem; border-radius: .5rem; background: #2a221b; border: 1px solid rgba(197, 154, 109, .5); color: #f2ede6; font-size: .8rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .nd-droptag { display: inline-block; padding: 0 .3rem; border-radius: .25rem; border: 1px solid rgba(245, 158, 11, .4); color: #fcd34d; font-size: 10px; font-weight: 700; line-height: 1.5; vertical-align: 1px; }
 /* Cronómetro: botón para empezar y barra fija mientras dura el entreno */
 .nd-sess-start { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; min-height: 2.75rem; border-radius: var(--nd-r-md); border: 1px solid var(--nd-line-hi); color: #f2ede6; font-size: .875rem; font-weight: 700; }
